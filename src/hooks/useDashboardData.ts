@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { BeraterInnen, Kunden, Leistungskatalog, Projekte, Angebote, Zeiterfassung, Rechnungen } from '@/types/app';
+import type { BeraterInnen, Ansprechpartner, Kunden, Leistungskatalog, Projekte, Angebote, Zeiterfassung, Rechnungen } from '@/types/app';
 import { LivingAppsService } from '@/services/livingAppsService';
 import { t } from '@/i18n';
 
@@ -14,7 +14,7 @@ import { t } from '@/i18n';
  *  There is no other mechanism (no `__optimistic`, no `mutate`).
  */
 /** Entities this hook can load — the same keys the journey layer uses. */
-export type DashboardEntity = 'berater/innen' | 'kunden' | 'leistungskatalog' | 'projekte' | 'angebote' | 'zeiterfassung' | 'rechnungen';
+export type DashboardEntity = 'berater/innen' | 'ansprechpartner' | 'kunden' | 'leistungskatalog' | 'projekte' | 'angebote' | 'zeiterfassung' | 'rechnungen';
 
 export interface DashboardDataOptions {
   /** Entities this page does NOT need (picked through useRecordSearch instead).
@@ -29,6 +29,7 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
   // on every render and would restart the fetch forever.
   const omitKey = (options.omit ?? []).slice().sort().join('|');
   const [beraterInnen, setBeraterInnen] = useState<BeraterInnen[]>([]);
+  const [ansprechpartner, setAnsprechpartner] = useState<Ansprechpartner[]>([]);
   const [kunden, setKunden] = useState<Kunden[]>([]);
   const [leistungskatalog, setLeistungskatalog] = useState<Leistungskatalog[]>([]);
   const [projekte, setProjekte] = useState<Projekte[]>([]);
@@ -55,12 +56,13 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
       return null;
     };
     { const rows = pick<BeraterInnen>(0, 'berater/innen'); if (rows) setBeraterInnen(rows); }
-    { const rows = pick<Kunden>(1, 'kunden'); if (rows) setKunden(rows); }
-    { const rows = pick<Leistungskatalog>(2, 'leistungskatalog'); if (rows) setLeistungskatalog(rows); }
-    { const rows = pick<Projekte>(3, 'projekte'); if (rows) setProjekte(rows); }
-    { const rows = pick<Angebote>(4, 'angebote'); if (rows) setAngebote(rows); }
-    { const rows = pick<Zeiterfassung>(5, 'zeiterfassung'); if (rows) setZeiterfassung(rows); }
-    { const rows = pick<Rechnungen>(6, 'rechnungen'); if (rows) setRechnungen(rows); }
+    { const rows = pick<Ansprechpartner>(1, 'ansprechpartner'); if (rows) setAnsprechpartner(rows); }
+    { const rows = pick<Kunden>(2, 'kunden'); if (rows) setKunden(rows); }
+    { const rows = pick<Leistungskatalog>(3, 'leistungskatalog'); if (rows) setLeistungskatalog(rows); }
+    { const rows = pick<Projekte>(4, 'projekte'); if (rows) setProjekte(rows); }
+    { const rows = pick<Angebote>(5, 'angebote'); if (rows) setAngebote(rows); }
+    { const rows = pick<Zeiterfassung>(6, 'zeiterfassung'); if (rows) setZeiterfassung(rows); }
+    { const rows = pick<Rechnungen>(7, 'rechnungen'); if (rows) setRechnungen(rows); }
     setForbidden(prev => (prev.join('|') === denied.join('|') ? prev : denied));
     return failure;
   }, []);
@@ -71,6 +73,7 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
     try {
       const failure = settle(await Promise.allSettled([
         omit.has('berater/innen') ? Promise.resolve([] as BeraterInnen[]) : LivingAppsService.getBeraterInnen(),
+        omit.has('ansprechpartner') ? Promise.resolve([] as Ansprechpartner[]) : LivingAppsService.getAnsprechpartner(),
         omit.has('kunden') ? Promise.resolve([] as Kunden[]) : LivingAppsService.getKunden(),
         omit.has('leistungskatalog') ? Promise.resolve([] as Leistungskatalog[]) : LivingAppsService.getLeistungskatalog(),
         omit.has('projekte') ? Promise.resolve([] as Projekte[]) : LivingAppsService.getProjekte(),
@@ -97,6 +100,7 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
         // replaces what loaded or was refused
         settle(await Promise.allSettled([
           omit.has('berater/innen') ? Promise.resolve([] as BeraterInnen[]) : LivingAppsService.getBeraterInnen(),
+          omit.has('ansprechpartner') ? Promise.resolve([] as Ansprechpartner[]) : LivingAppsService.getAnsprechpartner(),
           omit.has('kunden') ? Promise.resolve([] as Kunden[]) : LivingAppsService.getKunden(),
           omit.has('leistungskatalog') ? Promise.resolve([] as Leistungskatalog[]) : LivingAppsService.getLeistungskatalog(),
           omit.has('projekte') ? Promise.resolve([] as Projekte[]) : LivingAppsService.getProjekte(),
@@ -123,6 +127,12 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
     return m;
   }, [beraterInnen]);
 
+  const ansprechpartnerMap = useMemo(() => {
+    const m = new Map<string, Ansprechpartner>();
+    ansprechpartner.forEach(r => m.set(r.record_id, r));
+    return m;
+  }, [ansprechpartner]);
+
   const kundenMap = useMemo(() => {
     const m = new Map<string, Kunden>();
     kunden.forEach(r => m.set(r.record_id, r));
@@ -141,7 +151,7 @@ export function useDashboardData(options: DashboardDataOptions = {}) {
     return m;
   }, [projekte]);
 
-  return { beraterInnen, setBeraterInnen, kunden, setKunden, leistungskatalog, setLeistungskatalog, projekte, setProjekte, angebote, setAngebote, zeiterfassung, setZeiterfassung, rechnungen, setRechnungen, loading, error, fetchAll, forbidden, beraterInnenMap, kundenMap, leistungskatalogMap, projekteMap };
+  return { beraterInnen, setBeraterInnen, ansprechpartner, setAnsprechpartner, kunden, setKunden, leistungskatalog, setLeistungskatalog, projekte, setProjekte, angebote, setAngebote, zeiterfassung, setZeiterfassung, rechnungen, setRechnungen, loading, error, fetchAll, forbidden, beraterInnenMap, ansprechpartnerMap, kundenMap, leistungskatalogMap, projekteMap };
 }
 
 /** The hook's return — the `data` prop of DashboardOverview in the Ready-Wrapper form. */

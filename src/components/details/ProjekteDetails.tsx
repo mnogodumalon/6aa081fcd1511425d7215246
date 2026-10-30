@@ -1,4 +1,4 @@
-import type { Projekte, Kunden, BeraterInnen, Angebote, Zeiterfassung, Rechnungen } from '@/types/app';
+import type { Projekte, Ansprechpartner, Kunden, BeraterInnen, Angebote, Zeiterfassung, Rechnungen } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId } from '@/services/livingAppsService';
 import {
@@ -11,6 +11,10 @@ import { usePermissions } from '@/lib/permissions';
 export interface ProjekteDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
   record: Projekte;
+  /** N:1-Ziel „Ansprechpartner": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
+  ansprechpartnerList: Ansprechpartner[];
+  /** Klick auf die Ansprechpartner-Relation → overlay.push auf dessen Detail. */
+  onOpenAnsprechpartner?: (record: Ansprechpartner) => void;
   /** N:1-Ziel „Kunden": volle Liste (Hook-Array) — der Block löst Name + Schlüsselfelder selbst auf. */
   kundenList: Kunden[];
   /** Klick auf die Kunden-Relation → overlay.push auf dessen Detail. */
@@ -57,6 +61,8 @@ export interface ProjekteDetailsProps {
 
 export function ProjekteDetails({
   record,
+  ansprechpartnerList,
+  onOpenAnsprechpartner,
   kundenList,
   onOpenKunden,
   beraterInnenList,
@@ -81,6 +87,7 @@ export function ProjekteDetails({
 }: ProjekteDetailsProps) {
   // attachments are a write to this record — read-only without the platform right
   const perms = usePermissions();
+  const ansprechpartner_kundeTarget = ansprechpartnerList.find(r => r.record_id === extractRecordId(record.fields.ansprechpartner_kunde));
   const kundeTarget = kundenList.find(r => r.record_id === extractRecordId(record.fields.kunde));
   const projektleitungTarget = beraterInnenList.find(r => r.record_id === extractRecordId(record.fields.projektleitung));
   return (
@@ -92,7 +99,6 @@ export function ProjekteDetails({
         <RecordField label={fieldLabel('projekte', 'projektstart_jahr')} value={record.fields.projektstart_jahr} format="text" />
         <RecordField label={fieldLabel('projekte', 'projektstart_monat')} value={record.fields.projektstart_monat} format="pill" />
         <RecordField label={fieldLabel('projekte', 'status')} value={record.fields.status} format="pill" />
-        <RecordField label={fieldLabel('projekte', 'ansprechpartner_kunde')} value={record.fields.ansprechpartner_kunde} format="text" />
         <RecordField label={fieldLabel('projekte', 'letzter_schritt')} value={record.fields.letzter_schritt} format="longtext" className="md:col-span-2" />
         <RecordField label={fieldLabel('projekte', 'projektende')} value={record.fields.projektende} format="date" />
         <RecordField label={fieldLabel('projekte', 'notizen')} value={record.fields.notizen} format="longtext" className="md:col-span-2" />
@@ -100,6 +106,12 @@ export function ProjekteDetails({
 
       {/* N:1 — verknüpfte Records: IMMER klickbar, nie eine Text-Sackgasse. */}
       <RecordSection title={t('relations')} cols={2}>
+        <RecordRelation
+          label={fieldLabel('projekte', 'ansprechpartner_kunde')}
+          name={ansprechpartner_kundeTarget?.fields.vorname ?? '—'}
+          meta={[ansprechpartner_kundeTarget?.fields.email, ansprechpartner_kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
+          onClick={ansprechpartner_kundeTarget && onOpenAnsprechpartner ? () => onOpenAnsprechpartner!(ansprechpartner_kundeTarget!) : undefined}
+        />
         <RecordRelation
           label={fieldLabel('projekte', 'kunde')}
           name={kundeTarget?.fields.kundenname ?? '—'}

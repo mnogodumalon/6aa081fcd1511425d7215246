@@ -1627,13 +1627,27 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         },
         "lookups": {
           "status": {
-            "aktiv": "Aktiv",
             "urlaub": "Urlaub",
             "elternzeit": "Elternzeit",
+            "aktiv": "Aktiv",
             "unternehmen_verlassen": "Unternehmen verlassen",
             "sonstiges": "Sonstiges"
           }
         }
+      },
+      "ansprechpartner": {
+        "name": "Ansprechpartner",
+        "app_id": "6ae4be9511027e5851c7eae9",
+        "fields": {
+          "bemerkung": "Bemerkung",
+          "hauptansprechpartner": "Hauptansprechpartner",
+          "kunde": "Kunde",
+          "vorname": "Vorname",
+          "nachname": "Nachname",
+          "email": "E-Mail",
+          "telefon": "Telefon"
+        },
+        "lookups": {}
       },
       "kunden": {
         "name": "Kunden",
@@ -1665,10 +1679,10 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         },
         "lookups": {
           "kundentyp": {
+            "einzelperson": "Einzelperson",
             "firma": "Firma",
             "behoerde": "Behörde",
-            "sonstiges": "Sonstiges",
-            "einzelperson": "Einzelperson"
+            "sonstiges": "Sonstiges"
           },
           "bevorzugte_kontaktart": {
             "email": "E-Mail",
@@ -1728,6 +1742,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         },
         "lookups": {
           "projektart": {
+            "it_beratung": "IT-Beratung",
             "entwicklung": "Entwicklung",
             "schulung": "Schulung",
             "konzeption": "Konzeption",
@@ -1742,7 +1757,6 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "sonstige_projekte": "Sonstiges / Andere Projekte",
             "workshops_seminare": "Workshops / Seminare",
             "immobilienprojekte": "Immobilienprojekte",
-            "it_beratung": "IT-Beratung",
             "it_projekte": "IT-Projekte"
           },
           "projektstart_monat": {
@@ -1898,9 +1912,9 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "juli": "Juli",
             "august": "August",
             "september": "September",
+            "oktober": "Oktober",
             "november": "November",
-            "dezember": "Dezember",
-            "oktober": "Oktober"
+            "dezember": "Dezember"
           },
           "freigabestatus": {
             "nicht_zugewiesen": "Noch nicht zugewiesen",
@@ -1919,95 +1933,109 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "name": "Consultants",
         "app_id": "6aa081c0c506683d75c76a89",
         "fields": {
-          "nachname": "Last name",
-          "vorname": "First name",
+          "nachname": "Last Name",
+          "vorname": "First Name",
           "titel": "Title (optional)",
           "strasse": "Street (private)",
-          "hausnummer": "House number (private)",
-          "plz": "Postal code (private)",
+          "hausnummer": "House Number (private)",
+          "plz": "Postal Code (private)",
           "ort": "City (private)",
           "email_beruflich": "Email (business)",
           "email_privat": "Email (private)",
           "telefon": "Phone (private)",
-          "einstiegsdatum": "Start date",
+          "einstiegsdatum": "Start Date",
           "status": "Status",
-          "stundensatz": "Hourly rate (€/h)",
-          "sonstiges_1": "Other notes (1)",
-          "sonstiges_2": "Other notes (2)",
+          "stundensatz": "Hourly Rate (€/h)",
+          "sonstiges_1": "Other Notes (1)",
+          "sonstiges_2": "Other Notes (2)",
           "strasse_geschaeftlich": "Street (business)",
-          "hausnummer_geschaeftlich": "House number (business)",
-          "plz_geschaeftlich": "Postal code (business)",
+          "hausnummer_geschaeftlich": "House Number (business)",
+          "plz_geschaeftlich": "Postal Code (business)",
           "ort_geschaeftlich": "City (business)",
           "telefon_geschaeftlich": "Phone (business)",
-          "leistungen": "Services offered",
-          "projekte": "Currently assigned projects"
+          "leistungen": "Available Services",
+          "projekte": "Currently Assigned Projects"
         },
         "lookups": {
           "status": {
-            "aktiv": "Active",
             "urlaub": "Vacation",
-            "elternzeit": "Parental leave",
-            "unternehmen_verlassen": "Left the company",
+            "elternzeit": "Parental Leave",
+            "aktiv": "Active",
+            "unternehmen_verlassen": "Left Company",
             "sonstiges": "Other"
           }
         }
+      },
+      "ansprechpartner": {
+        "name": "Contact Persons",
+        "app_id": "6ae4be9511027e5851c7eae9",
+        "fields": {
+          "bemerkung": "Remarks",
+          "hauptansprechpartner": "Primary Contact Person",
+          "kunde": "Customer",
+          "vorname": "First Name",
+          "nachname": "Last Name",
+          "email": "Email",
+          "telefon": "Phone"
+        },
+        "lookups": {}
       },
       "kunden": {
         "name": "Customers",
         "app_id": "6aa081c7132fedb98dca2728",
         "fields": {
-          "kundenname": "Name / Company name",
-          "kundentyp": "Customer type",
+          "kundenname": "Name / Company Name",
+          "kundentyp": "Customer Type",
           "email": "Email",
           "telefon": "Phone",
           "strasse": "Street",
-          "hausnummer": "House number",
-          "plz": "Postal code",
+          "hausnummer": "House Number",
+          "plz": "Postal Code",
           "ort": "City",
-          "re_strasse": "Billing street",
-          "re_hausnummer": "Billing house number",
-          "re_plz": "Billing postal code",
-          "re_ort": "Billing city",
-          "anlagedatum": "Creation date",
-          "ap_titel": "Contact person title",
-          "ap_vorname": "Contact person first name",
-          "ap_nachname": "Contact person last name",
-          "ap_email": "Contact person email",
-          "ap_telefon": "Contact person phone",
-          "bevorzugte_kontaktart": "Preferred contact method",
-          "letzter_kontakt_datum": "Date of last contact",
-          "letzter_kontakt_ansprechpartner": "Contact person at last contact",
+          "re_strasse": "Billing Street",
+          "re_hausnummer": "Billing House Number",
+          "re_plz": "Billing Postal Code",
+          "re_ort": "Billing City",
+          "anlagedatum": "Creation Date",
+          "ap_titel": "Contact Person Title",
+          "ap_vorname": "Contact Person First Name",
+          "ap_nachname": "Contact Person Last Name",
+          "ap_email": "Contact Person Email",
+          "ap_telefon": "Contact Person Phone",
+          "bevorzugte_kontaktart": "Preferred Contact Method",
+          "letzter_kontakt_datum": "Last Contact Date",
+          "letzter_kontakt_ansprechpartner": "Contact Person at Last Contact",
           "notizen": "Notes",
-          "laufende_projekte": "Currently running projects"
+          "laufende_projekte": "Currently Running Projects"
         },
         "lookups": {
           "kundentyp": {
+            "einzelperson": "Individual",
             "firma": "Company",
-            "behoerde": "Public authority",
-            "sonstiges": "Other",
-            "einzelperson": "Individual"
+            "behoerde": "Public Authority",
+            "sonstiges": "Other"
           },
           "bevorzugte_kontaktart": {
             "email": "Email",
             "telefon": "Phone",
             "post": "Mail",
-            "persoenlich": "In person"
+            "persoenlich": "In Person"
           }
         }
       },
       "leistungskatalog": {
-        "name": "Service catalog",
+        "name": "Service Catalog",
         "app_id": "6aa081c82238262fa0d4700e",
         "fields": {
-          "leistungsbezeichnung": "Service name",
-          "leistungstyp": "Service type",
+          "leistungsbezeichnung": "Service Name",
+          "leistungstyp": "Service Type",
           "beschreibung": "Description",
-          "kostenvoranschlag": "Standard cost estimate (€)",
-          "stundensatz_leistung": "Hourly rate for this service (€/h)",
-          "einheit": "Billing unit",
+          "kostenvoranschlag": "Standard Cost Estimate (€)",
+          "stundensatz_leistung": "Hourly Rate for This Service (€/h)",
+          "einheit": "Billing Unit",
           "verfuegbarkeit": "Availability / Notes",
           "kuerzel": "Abbreviation",
-          "berater_innen": "Responsible consultants"
+          "berater_innen": "Responsible Consultants"
         },
         "lookups": {
           "leistungstyp": {
@@ -2015,13 +2043,13 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "entwicklung": "Development",
             "schulung": "Training",
             "support": "Support",
-            "konzeption": "Conceptual design",
+            "konzeption": "Conception",
             "sonstiges": "Other"
           },
           "einheit": {
             "stunde": "Hour",
             "tag": "Day",
-            "pauschal": "Flat rate",
+            "pauschal": "Flat Rate",
             "monat": "Month"
           }
         }
@@ -2031,36 +2059,36 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6aa081c907043fa96898c8ca",
         "fields": {
           "projektkennung": "Project ID",
-          "projektnummer": "Project number (integer)",
-          "projektart": "Project type",
-          "projektstart_jahr": "Start year",
-          "projektstart_monat": "Start month",
-          "status": "Project status",
-          "ansprechpartner_kunde": "Contact person at customer",
-          "letzter_schritt": "Last step / current status",
-          "projektende": "Planned project end",
+          "projektnummer": "Project Number (integer)",
+          "projektart": "Project Type",
+          "projektstart_jahr": "Start Year",
+          "projektstart_monat": "Start Month",
+          "status": "Project Status",
+          "ansprechpartner_kunde": "Contact Person at Customer",
+          "letzter_schritt": "Last Step / Current Status",
+          "projektende": "Planned Project End",
           "notizen": "Notes",
           "kunde": "Customer",
-          "projektleitung": "Project management"
+          "projektleitung": "Project Management"
         },
         "lookups": {
           "projektart": {
+            "it_beratung": "IT Consulting",
             "entwicklung": "Development",
             "schulung": "Training",
-            "konzeption": "Conceptual design",
+            "konzeption": "Conception",
             "support": "Support",
             "sonstiges": "Other",
-            "inklusionsbetriebe": "Inclusive businesses",
-            "interimsgeschaeftsfuehrung": "Interim management",
-            "projekte_inklusion": "Inclusion projects",
-            "strategieberatung": "Strategy consulting",
+            "inklusionsbetriebe": "Inclusion Companies",
+            "interimsgeschaeftsfuehrung": "Interim Management",
+            "projekte_inklusion": "Inclusion Projects",
+            "strategieberatung": "Strategy Consulting",
             "coaching": "Coaching",
-            "personalprojekte": "HR projects",
-            "sonstige_projekte": "Other projects",
+            "personalprojekte": "HR Projects",
+            "sonstige_projekte": "Other / Miscellaneous Projects",
             "workshops_seminare": "Workshops / Seminars",
-            "immobilienprojekte": "Real estate projects",
-            "it_beratung": "IT consulting",
-            "it_projekte": "IT projects"
+            "immobilienprojekte": "Real Estate Projects",
+            "it_projekte": "IT Projects"
           },
           "projektstart_monat": {
             "januar": "January",
@@ -2077,7 +2105,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "dezember": "December"
           },
           "status": {
-            "in_bearbeitung": "In progress",
+            "in_bearbeitung": "In Progress",
             "akquise": "Acquisition",
             "abgeschlossen": "Completed"
           }
@@ -2087,43 +2115,43 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "name": "Quotes",
         "app_id": "6aa081cb38637bacef45337c",
         "fields": {
-          "angebotsnummer": "Quote number",
+          "angebotsnummer": "Quote Number",
           "angebotsjahr": "Year",
-          "angebotstyp": "Quote type",
-          "angebotsdatum": "Quote date",
-          "gueltig_bis": "Valid until",
+          "angebotstyp": "Quote Type",
+          "angebotsdatum": "Quote Date",
+          "gueltig_bis": "Valid Until",
           "zeitrahmen_anfang": "Start",
           "zeitrahmen_ende": "End (if applicable)",
           "dauer": "Duration",
-          "kostentyp": "Cost type",
+          "kostentyp": "Cost Type",
           "kostenbetrag": "Amount (€)",
-          "kosten_beschreibung": "Cost description",
-          "angebotsbeschreibung": "Quote description",
-          "leistungspositionen": "Service items",
-          "anmerkungen": "Notes / Other",
-          "vorlage_datei": "Quote template (PDF/document)",
-          "angebotsstatus": "Quote status",
-          "projekt": "Assigned project",
+          "kosten_beschreibung": "Cost Description",
+          "angebotsbeschreibung": "Quote Description",
+          "leistungspositionen": "Service Items",
+          "anmerkungen": "Notes / Miscellaneous",
+          "vorlage_datei": "Quote Template (PDF/Document)",
+          "angebotsstatus": "Quote Status",
+          "projekt": "Assigned Project",
           "kunde": "Customer",
-          "freigabe_zustaendig": "Assigned for approval to",
-          "freigabestatus": "Approval status",
-          "freigabedatum": "Approval date",
-          "freigabekommentar": "Approval comment"
+          "freigabe_zustaendig": "Assigned for Approval to",
+          "freigabestatus": "Approval Status",
+          "freigabedatum": "Approval Date",
+          "freigabekommentar": "Approval Comment"
         },
         "lookups": {
           "angebotstyp": {
-            "dienstleistung": "Service quote",
-            "projekt": "Project quote",
-            "wartung": "Maintenance quote",
-            "schulung": "Training quote",
+            "dienstleistung": "Service Quote",
+            "projekt": "Project Quote",
+            "wartung": "Maintenance Quote",
+            "schulung": "Training Quote",
             "sonstiges": "Other"
           },
           "kostentyp": {
             "einmalig": "One-time",
             "monatlich": "Monthly",
-            "jaehrlich": "Annual",
-            "nach_aufwand": "Time and materials",
-            "pauschal": "Flat rate",
+            "jaehrlich": "Yearly",
+            "nach_aufwand": "Time and Materials",
+            "pauschal": "Flat Rate",
             "sonstiges": "Other"
           },
           "angebotsstatus": {
@@ -2134,27 +2162,27 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "abgelehnt": "Rejected"
           },
           "freigabestatus": {
-            "nicht_zugewiesen": "Not yet assigned",
-            "ausstehend": "Approval pending",
+            "nicht_zugewiesen": "Not Yet Assigned",
+            "ausstehend": "Approval Pending",
             "freigegeben": "Approved",
             "abgelehnt": "Rejected"
           }
         }
       },
       "zeiterfassung": {
-        "name": "Time tracking",
+        "name": "Time Tracking",
         "app_id": "6aa081cc39a7f94cf37ce8a6",
         "fields": {
           "datum": "Date",
-          "stunden": "Hours worked",
-          "monat": "Billing month",
-          "jahr": "Billing year",
-          "taetigkeitsbeschreibung": "Activity description",
+          "stunden": "Hours Worked",
+          "monat": "Billing Month",
+          "jahr": "Billing Year",
+          "taetigkeitsbeschreibung": "Activity Description",
           "verrechenbar": "Billable",
           "notizen": "Notes",
           "berater": "Consultant",
           "projekt": "Project",
-          "leistung": "Service provided"
+          "leistung": "Service Provided"
         },
         "lookups": {
           "monat": {
@@ -2177,26 +2205,26 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "name": "Invoices",
         "app_id": "6aa081ce66928f7ec2cf38c4",
         "fields": {
-          "rechnungsnummer": "Invoice number",
-          "rechnungsdatum": "Invoice date",
-          "faelligkeitsdatum": "Due date",
-          "rechnungsstatus": "Invoice status",
-          "abrechnungsmonat": "Billing month",
-          "abrechnungsjahr": "Billing year",
-          "nettobetrag": "Net amount (€)",
+          "rechnungsnummer": "Invoice Number",
+          "rechnungsdatum": "Invoice Date",
+          "faelligkeitsdatum": "Due Date",
+          "rechnungsstatus": "Invoice Status",
+          "abrechnungsmonat": "Billing Month",
+          "abrechnungsjahr": "Billing Year",
+          "nettobetrag": "Net Amount (€)",
           "mehrwertsteuer": "VAT (%)",
-          "gesamtbetrag": "Total amount (€)",
-          "zahlungseingang": "Payment received",
-          "leistungspositionen": "Service items",
+          "gesamtbetrag": "Total Amount (€)",
+          "zahlungseingang": "Payment Received",
+          "leistungspositionen": "Service Items",
           "notizen": "Notes",
-          "rechnungsdatei": "Invoice document (PDF)",
+          "rechnungsdatei": "Invoice Document (PDF)",
           "kunde": "Customer",
           "projekt": "Project",
-          "berater": "Consultants involved",
-          "freigabe_zustaendig": "Assigned for approval to",
-          "freigabestatus": "Approval status",
-          "freigabedatum": "Approval date",
-          "freigabekommentar": "Approval comment"
+          "berater": "Consultants Involved",
+          "freigabe_zustaendig": "Assigned for Approval to",
+          "freigabestatus": "Approval Status",
+          "freigabedatum": "Approval Date",
+          "freigabekommentar": "Approval Comment"
         },
         "lookups": {
           "rechnungsstatus": {
@@ -2215,13 +2243,13 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "juli": "July",
             "august": "August",
             "september": "September",
+            "oktober": "October",
             "november": "November",
-            "dezember": "December",
-            "oktober": "October"
+            "dezember": "December"
           },
           "freigabestatus": {
-            "nicht_zugewiesen": "Not yet assigned",
-            "ausstehend": "Approval pending",
+            "nicht_zugewiesen": "Not Yet Assigned",
+            "ausstehend": "Approval Pending",
             "freigegeben": "Approved",
             "abgelehnt": "Rejected"
           }

@@ -13,15 +13,16 @@ import { appLabel, fieldLabel, lookupLabel } from '@/i18n';
 import { policyLabel } from './policy';
 import { LOOKUP_OPTIONS } from '@/types/app';
 
-export type EntityKey = 'berater/innen' | 'kunden' | 'leistungskatalog' | 'projekte' | 'angebote' | 'zeiterfassung' | 'rechnungen';
+export type EntityKey = 'berater/innen' | 'ansprechpartner' | 'kunden' | 'leistungskatalog' | 'projekte' | 'angebote' | 'zeiterfassung' | 'rechnungen';
 
 /** The text fields of each entity — what a search may run over (generated;
  *  `never` for an entity without text of its own, e.g. a link table). */
 export interface StringFields {
   "berater/innen": "nachname" | "vorname" | "titel" | "strasse" | "hausnummer" | "plz" | "ort" | "email_beruflich" | "email_privat" | "telefon" | "sonstiges_1" | "sonstiges_2" | "strasse_geschaeftlich" | "hausnummer_geschaeftlich" | "plz_geschaeftlich" | "ort_geschaeftlich" | "telefon_geschaeftlich";
+  "ansprechpartner": "bemerkung" | "vorname" | "nachname" | "email" | "telefon";
   "kunden": "kundenname" | "email" | "telefon" | "strasse" | "hausnummer" | "plz" | "ort" | "re_strasse" | "re_hausnummer" | "re_plz" | "re_ort" | "ap_titel" | "ap_vorname" | "ap_nachname" | "ap_email" | "ap_telefon" | "letzter_kontakt_ansprechpartner" | "notizen";
   "leistungskatalog": "leistungsbezeichnung" | "beschreibung" | "verfuegbarkeit" | "kuerzel";
-  "projekte": "projektkennung" | "projektstart_jahr" | "ansprechpartner_kunde" | "letzter_schritt" | "notizen";
+  "projekte": "projektkennung" | "projektstart_jahr" | "letzter_schritt" | "notizen";
   "angebote": "angebotsnummer" | "angebotsjahr" | "dauer" | "kosten_beschreibung" | "angebotsbeschreibung" | "leistungspositionen" | "anmerkungen" | "freigabekommentar";
   "zeiterfassung": "jahr" | "taetigkeitsbeschreibung" | "notizen";
   "rechnungen": "rechnungsnummer" | "abrechnungsjahr" | "leistungspositionen" | "notizen" | "freigabekommentar";
@@ -33,9 +34,10 @@ export type StringFieldKey<E extends EntityKey> = E extends keyof StringFields ?
  *  (`StepForm.set`), because the review would otherwise show the id. */
 export interface RecordFields {
   "berater/innen": "leistungen" | "projekte";
+  "ansprechpartner": "kunde";
   "kunden": "laufende_projekte";
   "leistungskatalog": "berater_innen";
-  "projekte": "kunde" | "projektleitung";
+  "projekte": "ansprechpartner_kunde" | "kunde" | "projektleitung";
   "angebote": "projekt" | "kunde" | "freigabe_zustaendig";
   "zeiterfassung": "berater" | "projekt" | "leistung";
   "rechnungen": "kunde" | "projekt" | "berater" | "freigabe_zustaendig";
@@ -108,6 +110,13 @@ export const ENTITIES: Record<EntityKey, EntityInfo> = {
     "label": "Berater/innen",
     "pascal": "BeraterInnen",
     "single": "BeraterInnenEntry"
+  },
+  "ansprechpartner": {
+    "key": "ansprechpartner",
+    "appId": "6ae4be9511027e5851c7eae9",
+    "label": "Ansprechpartner",
+    "pascal": "Ansprechpartner",
+    "single": "AnsprechpartnerEntry"
   },
   "kunden": {
     "key": "kunden",
@@ -266,9 +275,9 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
       "label": "Status",
       "writable": true,
       "options": [
-        "aktiv",
         "urlaub",
         "elternzeit",
+        "aktiv",
         "unternehmen_verlassen",
         "sonstiges"
       ]
@@ -364,6 +373,72 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
       "targetEntity": "projekte"
     }
   },
+  "ansprechpartner": {
+    "bemerkung": {
+      "key": "bemerkung",
+      "fulltype": "string/textarea",
+      "kind": "textarea",
+      "required": false,
+      "label": "Bemerkung",
+      "writable": true
+    },
+    "hauptansprechpartner": {
+      "key": "hauptansprechpartner",
+      "fulltype": "bool",
+      "kind": "bool",
+      "required": false,
+      "label": "Hauptansprechpartner",
+      "writable": true
+    },
+    "kunde": {
+      "key": "kunde",
+      "fulltype": "applookup/select",
+      "kind": "record",
+      "required": true,
+      "label": "Kunde",
+      "writable": true,
+      "targetAppId": "6aa081c7132fedb98dca2728",
+      "targetEntity": "kunden"
+    },
+    "vorname": {
+      "key": "vorname",
+      "fulltype": "string/text",
+      "kind": "text",
+      "required": true,
+      "label": "Vorname",
+      "writable": true,
+      "maxLength": 4000,
+      "autoComplete": "given-name"
+    },
+    "nachname": {
+      "key": "nachname",
+      "fulltype": "string/text",
+      "kind": "text",
+      "required": true,
+      "label": "Nachname",
+      "writable": true,
+      "maxLength": 4000,
+      "autoComplete": "family-name"
+    },
+    "email": {
+      "key": "email",
+      "fulltype": "string/email",
+      "kind": "email",
+      "required": false,
+      "label": "E-Mail",
+      "writable": true,
+      "autoComplete": "email"
+    },
+    "telefon": {
+      "key": "telefon",
+      "fulltype": "string/tel",
+      "kind": "tel",
+      "required": false,
+      "label": "Telefon",
+      "writable": true,
+      "autoComplete": "tel"
+    }
+  },
   "kunden": {
     "kundenname": {
       "key": "kundenname",
@@ -382,10 +457,10 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
       "label": "Kundentyp",
       "writable": true,
       "options": [
+        "einzelperson",
         "firma",
         "behoerde",
-        "sonstiges",
-        "einzelperson"
+        "sonstiges"
       ]
     },
     "email": {
@@ -709,6 +784,7 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
       "label": "Projektart",
       "writable": true,
       "options": [
+        "it_beratung",
         "entwicklung",
         "schulung",
         "konzeption",
@@ -723,7 +799,6 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
         "sonstige_projekte",
         "workshops_seminare",
         "immobilienprojekte",
-        "it_beratung",
         "it_projekte"
       ]
     },
@@ -773,12 +848,13 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
     },
     "ansprechpartner_kunde": {
       "key": "ansprechpartner_kunde",
-      "fulltype": "string/text",
-      "kind": "text",
+      "fulltype": "applookup/select",
+      "kind": "record",
       "required": false,
       "label": "Ansprechpartner beim Kunden",
       "writable": true,
-      "maxLength": 4000
+      "targetAppId": "6ae4be9511027e5851c7eae9",
+      "targetEntity": "ansprechpartner"
     },
     "letzter_schritt": {
       "key": "letzter_schritt",
@@ -1201,9 +1277,9 @@ export const FIELD_RULES: Record<EntityKey, Record<string, FieldRule>> = {
         "juli",
         "august",
         "september",
+        "oktober",
         "november",
-        "dezember",
-        "oktober"
+        "dezember"
       ]
     },
     "abrechnungsjahr": {
@@ -1364,6 +1440,13 @@ export const SHAPES: Record<EntityKey, Shape[]> = {
       "targetEntity": "projekte"
     }
   ],
+  "ansprechpartner": [
+    {
+      "kind": "record",
+      "field": "kunde",
+      "targetEntity": "kunden"
+    }
+  ],
   "kunden": [
     {
       "kind": "choice",
@@ -1403,6 +1486,11 @@ export const SHAPES: Record<EntityKey, Shape[]> = {
       "kind": "choice",
       "field": "status",
       "count": 3
+    },
+    {
+      "kind": "record",
+      "field": "ansprechpartner_kunde",
+      "targetEntity": "ansprechpartner"
     },
     {
       "kind": "record",
@@ -1509,6 +1597,10 @@ export const SHAPES: Record<EntityKey, Shape[]> = {
  *  this name (`ctx.ref('gast')` in `toItem`). */
 export const DISPLAY_FIELDS: Record<EntityKey, string[]> = {
   "berater/innen": [
+    "vorname",
+    "nachname"
+  ],
+  "ansprechpartner": [
     "vorname",
     "nachname"
   ],

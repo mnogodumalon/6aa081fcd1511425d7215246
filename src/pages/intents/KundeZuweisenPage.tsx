@@ -24,9 +24,9 @@ export default function KundeZuweisenPage() {
 
   // Only projects without a customer are offered — a set kunde can never be overwritten.
   const projekte = useRecordSearch(servicePort, 'projekte', {
-    filter: 'r.v_kunde is None',
+    filter: 'r.v_kunde is None', /* i18n-exempt */
     where: r => !fieldRef(r, 'kunde'),
-    searchFields: ['projektkennung', 'ansprechpartner_kunde'],
+    searchFields: ['projektkennung'],
     toItem: p => ({
       id: p.id,
       title: fieldText(p, 'projektkennung'),
@@ -47,7 +47,7 @@ export default function KundeZuweisenPage() {
 
   const projekt = projektId ? projekte.recordOf(projektId) : undefined;
   const projektLabel = projektId ? projekte.labelOf(projektId) ?? '' : '';
-  const ansprechpartner = projekt ? fieldText(projekt, 'ansprechpartner_kunde') : '';
+  const ansprechpartner = projekt ? projekte.refLabel(projekt, 'ansprechpartner_kunde') ?? '' : '';
   const kundeLabel = zuweisung.labels.kunde ?? '';
 
   const submit = useJourneySubmit(servicePort, [

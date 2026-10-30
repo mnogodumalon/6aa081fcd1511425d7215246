@@ -1,5 +1,5 @@
-import type { EnrichedAngebote, EnrichedBeraterInnen, EnrichedKunden, EnrichedLeistungskatalog, EnrichedProjekte, EnrichedRechnungen, EnrichedZeiterfassung } from '@/types/enriched';
-import type { Angebote, BeraterInnen, Kunden, Leistungskatalog, Projekte, Rechnungen, Zeiterfassung } from '@/types/app';
+import type { EnrichedAngebote, EnrichedAnsprechpartner, EnrichedBeraterInnen, EnrichedKunden, EnrichedLeistungskatalog, EnrichedProjekte, EnrichedRechnungen, EnrichedZeiterfassung } from '@/types/enriched';
+import type { Angebote, Ansprechpartner, BeraterInnen, Kunden, Leistungskatalog, Projekte, Rechnungen, Zeiterfassung } from '@/types/app';
 import { extractRecordId } from '@/services/livingAppsService';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,6 +25,20 @@ export function enrichBeraterInnen(
     ...r,
     leistungenName: resolveDisplay(r.fields.leistungen, maps.leistungskatalogMap, 'leistungsbezeichnung'),
     projekteName: resolveDisplay(r.fields.projekte, maps.projekteMap, 'projektkennung'),
+  }));
+}
+
+interface AnsprechpartnerMaps {
+  kundenMap: Map<string, Kunden>;
+}
+
+export function enrichAnsprechpartner(
+  ansprechpartner: Ansprechpartner[],
+  maps: AnsprechpartnerMaps
+): EnrichedAnsprechpartner[] {
+  return ansprechpartner.map(r => ({
+    ...r,
+    kundeName: resolveDisplay(r.fields.kunde, maps.kundenMap, 'kundenname'),
   }));
 }
 
@@ -57,6 +71,7 @@ export function enrichLeistungskatalog(
 }
 
 interface ProjekteMaps {
+  ansprechpartnerMap: Map<string, Ansprechpartner>;
   kundenMap: Map<string, Kunden>;
   beraterInnenMap: Map<string, BeraterInnen>;
 }
@@ -67,6 +82,7 @@ export function enrichProjekte(
 ): EnrichedProjekte[] {
   return projekte.map(r => ({
     ...r,
+    ansprechpartner_kundeName: resolveDisplay(r.fields.ansprechpartner_kunde, maps.ansprechpartnerMap, 'vorname', 'nachname'),
     kundeName: resolveDisplay(r.fields.kunde, maps.kundenMap, 'kundenname'),
     projektleitungName: resolveDisplay(r.fields.projektleitung, maps.beraterInnenMap, 'vorname', 'nachname'),
   }));

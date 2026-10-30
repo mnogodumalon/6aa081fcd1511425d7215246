@@ -1016,6 +1016,7 @@ export function ZeiterfassungDialog({ open, onClose, onSubmit, defaultValues, re
         defaultValues={createProjekteInitial
           ? ({ projektkennung: createProjekteInitial } as any)
           : undefined}
+        ansprechpartnerList={[]}
         kundenList={[]}
         beraterInnenList={beraterInnenList}
       />

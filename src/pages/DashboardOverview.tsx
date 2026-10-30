@@ -32,7 +32,7 @@ function toneForProjektStatus(status: string | undefined): KanbanTone {
 
 export default function DashboardOverview({ data }: { data: DashboardData }) {
   const {
-    beraterInnen, kunden, projekte, angebote, zeiterfassung, rechnungen,
+    beraterInnen, ansprechpartner, kunden, projekte, angebote, zeiterfassung, rechnungen,
     setProjekte, setRechnungen,
     fetchAll,
   } = data;
@@ -261,6 +261,13 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
           <IconPlus size={16} className="shrink-0" />
           {tx('Neuer Kunde')}
         </button>
+        <button
+          onClick={() => crud.ansprechpartner.openCreate({})}
+          className="flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-2 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+        >
+          <IconPlus size={16} className="shrink-0" />
+          {tx('Neuer Ansprechpartner')}
+        </button>
         {isAdmin && (
           <button
             onClick={() => crud.beraterInnen.openCreate({})}
@@ -318,6 +325,12 @@ export default function DashboardOverview({ data }: { data: DashboardData }) {
               tone={kunden.length > 0 ? 'primary' : 'default'}
               onClick={() => setShowKunden(f => !f)}
               active={showKunden}
+            />
+            <StatStripItem
+              title={appLabel('ansprechpartner')}
+              value={ansprechpartner.length}
+              icon={<IconUsers size={16} className="shrink-0" />}
+              tone="default"
             />
           </StatStrip>
         }

@@ -48,8 +48,8 @@ export const INTENTS: IntentLink[] = [
   { path: '/intents/rechnung-erstellen', label: { de: 'Rechnung erstellen', en: 'Create invoice' }, icon: IconReceipt, description: { de: 'Rechnung aus Projekt und Zeiterfassung generieren', en: 'Generate invoice from project and time tracking' } },
   { path: '/intents/kunde-bearbeiten', label: { de: 'Kunde bearbeiten', en: 'Edit customer' }, icon: IconUserEdit, description: { de: 'Bestehenden Kunden auswählen und seine Daten ändern', en: 'Select an existing customer and edit their details' } },
   { path: '/intents/leistungen-zuweisen', label: { de: 'Berater/in Leistungen zuweisen', en: 'Assign services to consultant' }, icon: IconUserCheck, description: { de: 'Beratern durchführbare Leistungen aus dem Katalog zuweisen', en: 'Assign deliverable services from the catalog to consultants' } },
-  { path: '/intents/freigaben-verwalten', label: { de: 'Freigaben verwalten', en: 'Manage approvals' }, icon: IconChecklist, description: 'Mir zugewiesene Angebote und Rechnungen durchgehen und freigeben oder ablehnen' },
-  { path: '/intents/kunde-zuweisen', label: { de: 'Kunde zuweisen', en: 'Assign client' }, icon: IconUserPlus, description: 'Projekten ohne Kunde einen bestehenden Kunden zuweisen' },
+  { path: '/intents/freigaben-verwalten', label: { de: 'Freigaben verwalten', en: 'Manage approvals' }, icon: IconChecklist, description: { de: 'Mir zugewiesene Angebote und Rechnungen durchgehen und freigeben oder ablehnen', en: 'Review quotes and invoices assigned to me and approve or reject them' } },
+  { path: '/intents/kunde-zuweisen', label: { de: 'Kunde zuweisen', en: 'Assign client' }, icon: IconUserPlus, description: { de: 'Projekten ohne Kunde einen bestehenden Kunden zuweisen', en: 'Assign an existing customer to projects without a customer' } },
   // </custom:intents>
 ];
 

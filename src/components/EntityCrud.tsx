@@ -42,19 +42,20 @@
  * Overlay content per entity (the host renders these — you never compose
  * Details blocks yourself):
  *   berater/innen: nachname, vorname, titel, strasse, hausnummer, plz, ort, email_beruflich, …  ·  → leistungskatalog · → projekte · ← leistungskatalog (list + contextual + + choose existing) · ← projekte (list + contextual +) · ← angebote (list + contextual +) · ← zeiterfassung (list + contextual +) · ← rechnungen (list + contextual + + choose existing) · ← rechnungen (list + contextual +)
- *   kunden: kundenname, kundentyp, email, telefon, strasse, hausnummer, plz, ort, …  ·  → projekte · ← projekte (list + contextual +) · ← angebote (list + contextual +) · ← rechnungen (list + contextual +)
+ *   ansprechpartner: bemerkung, hauptansprechpartner, kunde, vorname, nachname, email, telefon  ·  → kunden · ← projekte (list + contextual +)
+ *   kunden: kundenname, kundentyp, email, telefon, strasse, hausnummer, plz, ort, …  ·  → projekte · ← ansprechpartner (list + contextual +) · ← projekte (list + contextual +) · ← angebote (list + contextual +) · ← rechnungen (list + contextual +)
  *   leistungskatalog: leistungsbezeichnung, leistungstyp, beschreibung, kostenvoranschlag, stundensatz_leistung, einheit, verfuegbarkeit, kuerzel, …  ·  → berater/innen · ← berater/innen (list + contextual + + choose existing) · ← zeiterfassung (list + contextual +)
- *   projekte: projektkennung, projektnummer, projektart, projektstart_jahr, projektstart_monat, status, ansprechpartner_kunde, letzter_schritt, …  ·  → kunden · → berater/innen · ← berater/innen (list + contextual + + choose existing) · ← kunden (list + contextual + + choose existing) · ← angebote (list + contextual +) · ← zeiterfassung (list + contextual +) · ← rechnungen (list + contextual +)
+ *   projekte: projektkennung, projektnummer, projektart, projektstart_jahr, projektstart_monat, status, ansprechpartner_kunde, letzter_schritt, …  ·  → ansprechpartner · → kunden · → berater/innen · ← berater/innen (list + contextual + + choose existing) · ← kunden (list + contextual + + choose existing) · ← angebote (list + contextual +) · ← zeiterfassung (list + contextual +) · ← rechnungen (list + contextual +)
  *   angebote: angebotsnummer, angebotsjahr, angebotstyp, angebotsdatum, gueltig_bis, zeitrahmen_anfang, zeitrahmen_ende, dauer, …  ·  → projekte · → kunden · → berater/innen
  *   zeiterfassung: datum, stunden, monat, jahr, taetigkeitsbeschreibung, verrechenbar, notizen, berater, …  ·  → berater/innen · → projekte · → leistungskatalog
  *   rechnungen: rechnungsnummer, rechnungsdatum, faelligkeitsdatum, rechnungsstatus, abrechnungsmonat, abrechnungsjahr, nettobetrag, mehrwertsteuer, …  ·  → kunden · → projekte · → berater/innen
  */
 import { useState, useMemo, type ReactNode } from 'react';
-import type { BeraterInnen, Kunden, Leistungskatalog, Projekte, Angebote, Zeiterfassung, Rechnungen } from '@/types/app';
+import type { BeraterInnen, Ansprechpartner, Kunden, Leistungskatalog, Projekte, Angebote, Zeiterfassung, Rechnungen } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { LivingAppsService, createRecordUrl, extractRecordIds } from '@/services/livingAppsService';
-import { enrichBeraterInnen, enrichKunden, enrichLeistungskatalog, enrichProjekte, enrichAngebote, enrichZeiterfassung, enrichRechnungen } from '@/lib/enrich';
-import type { EnrichedBeraterInnen, EnrichedKunden, EnrichedLeistungskatalog, EnrichedProjekte, EnrichedAngebote, EnrichedZeiterfassung, EnrichedRechnungen } from '@/types/enriched';
+import { enrichBeraterInnen, enrichAnsprechpartner, enrichKunden, enrichLeistungskatalog, enrichProjekte, enrichAngebote, enrichZeiterfassung, enrichRechnungen } from '@/lib/enrich';
+import type { EnrichedBeraterInnen, EnrichedAnsprechpartner, EnrichedKunden, EnrichedLeistungskatalog, EnrichedProjekte, EnrichedAngebote, EnrichedZeiterfassung, EnrichedRechnungen } from '@/types/enriched';
 import { useDashboardData } from '@/hooks/useDashboardData';
 import {
   useRecordOverlayStack, RecordOverlayHost, RecordHeader,
@@ -62,6 +63,8 @@ import {
 } from '@/components/widgets/RecordView';
 import { BeraterInnenDialog, type BeraterInnenDialogDefaults } from '@/components/dialogs/BeraterInnenDialog';
 import { BeraterInnenDetails } from '@/components/details/BeraterInnenDetails';
+import { AnsprechpartnerDialog, type AnsprechpartnerDialogDefaults } from '@/components/dialogs/AnsprechpartnerDialog';
+import { AnsprechpartnerDetails } from '@/components/details/AnsprechpartnerDetails';
 import { KundenDialog, type KundenDialogDefaults } from '@/components/dialogs/KundenDialog';
 import { KundenDetails } from '@/components/details/KundenDetails';
 import { LeistungskatalogDialog, type LeistungskatalogDialogDefaults } from '@/components/dialogs/LeistungskatalogDialog';
@@ -87,6 +90,7 @@ import { formatDate } from '@/lib/formatters';
 // The host resolves enrichment itself; pages pass raw records everywhere.
 export type OverlayItem =
   | { type: 'beraterInnen'; record: EnrichedBeraterInnen }
+  | { type: 'ansprechpartner'; record: EnrichedAnsprechpartner }
   | { type: 'kunden'; record: EnrichedKunden }
   | { type: 'leistungskatalog'; record: EnrichedLeistungskatalog }
   | { type: 'projekte'; record: EnrichedProjekte }
@@ -123,6 +127,7 @@ export interface EntityCrud {
   /** Render ONCE at the end of the page JSX — all dialogs + the overlay host. */
   surfaces: ReactNode;
   beraterInnen: EntityCrudApi<BeraterInnen, BeraterInnenDialogDefaults>;
+  ansprechpartner: EntityCrudApi<Ansprechpartner, AnsprechpartnerDialogDefaults>;
   kunden: EntityCrudApi<Kunden, KundenDialogDefaults>;
   leistungskatalog: EntityCrudApi<Leistungskatalog, LeistungskatalogDialogDefaults>;
   projekte: EntityCrudApi<Projekte, ProjekteDialogDefaults>;
@@ -132,7 +137,7 @@ export interface EntityCrud {
   /** The display-ready array per entity: Enriched* where an enrich function
    *  exists, the raw array otherwise. One key per entity so no page has to
    *  know which is which. Reuse these; never re-enrich in the page. */
-  enriched: { beraterInnen: EnrichedBeraterInnen[]; kunden: EnrichedKunden[]; leistungskatalog: EnrichedLeistungskatalog[]; projekte: EnrichedProjekte[]; angebote: EnrichedAngebote[]; zeiterfassung: EnrichedZeiterfassung[]; rechnungen: EnrichedRechnungen[] };
+  enriched: { beraterInnen: EnrichedBeraterInnen[]; ansprechpartner: EnrichedAnsprechpartner[]; kunden: EnrichedKunden[]; leistungskatalog: EnrichedLeistungskatalog[]; projekte: EnrichedProjekte[]; angebote: EnrichedAngebote[]; zeiterfassung: EnrichedZeiterfassung[]; rechnungen: EnrichedRechnungen[] };
 }
 
 export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions): EntityCrud {
@@ -141,6 +146,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
   const perms = usePermissions();
   const refuse = () => { toast.error(t('perm_denied_title'), { description: t('perm_denied_desc') }); };
   const [beraterInnenDialog, setBeraterInnenDialog] = useState<{ defaults?: BeraterInnenDialogDefaults; editing?: BeraterInnen } | null>(null);
+  const [ansprechpartnerDialog, setAnsprechpartnerDialog] = useState<{ defaults?: AnsprechpartnerDialogDefaults; editing?: Ansprechpartner } | null>(null);
   const [kundenDialog, setKundenDialog] = useState<{ defaults?: KundenDialogDefaults; editing?: Kunden } | null>(null);
   const [leistungskatalogDialog, setLeistungskatalogDialog] = useState<{ defaults?: LeistungskatalogDialogDefaults; editing?: Leistungskatalog } | null>(null);
   const [projekteDialog, setProjekteDialog] = useState<{ defaults?: ProjekteDialogDefaults; editing?: Projekte } | null>(null);
@@ -158,9 +164,10 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
   // „Vorhandene wählen" für den Listenfeld-Rückbezug kunden.laufende_projekte → projekte: hält die Hub-record_id.
   const [pickProjekteKundenLaufendeProjekte, setPickProjekteKundenLaufendeProjekte] = useState<string | null>(null);
   const enrichedBeraterInnen = useMemo(() => enrichBeraterInnen(data.beraterInnen, { leistungskatalogMap: data.leistungskatalogMap, projekteMap: data.projekteMap }), [data.beraterInnen, data.leistungskatalogMap, data.projekteMap]);
+  const enrichedAnsprechpartner = useMemo(() => enrichAnsprechpartner(data.ansprechpartner, { kundenMap: data.kundenMap }), [data.ansprechpartner, data.kundenMap]);
   const enrichedKunden = useMemo(() => enrichKunden(data.kunden, { projekteMap: data.projekteMap }), [data.kunden, data.projekteMap]);
   const enrichedLeistungskatalog = useMemo(() => enrichLeistungskatalog(data.leistungskatalog, { beraterInnenMap: data.beraterInnenMap }), [data.leistungskatalog, data.beraterInnenMap]);
-  const enrichedProjekte = useMemo(() => enrichProjekte(data.projekte, { kundenMap: data.kundenMap, beraterInnenMap: data.beraterInnenMap }), [data.projekte, data.kundenMap, data.beraterInnenMap]);
+  const enrichedProjekte = useMemo(() => enrichProjekte(data.projekte, { ansprechpartnerMap: data.ansprechpartnerMap, kundenMap: data.kundenMap, beraterInnenMap: data.beraterInnenMap }), [data.projekte, data.ansprechpartnerMap, data.kundenMap, data.beraterInnenMap]);
   const enrichedAngebote = useMemo(() => enrichAngebote(data.angebote, { projekteMap: data.projekteMap, kundenMap: data.kundenMap, beraterInnenMap: data.beraterInnenMap }), [data.angebote, data.projekteMap, data.kundenMap, data.beraterInnenMap]);
   const enrichedZeiterfassung = useMemo(() => enrichZeiterfassung(data.zeiterfassung, { beraterInnenMap: data.beraterInnenMap, projekteMap: data.projekteMap, leistungskatalogMap: data.leistungskatalogMap }), [data.zeiterfassung, data.beraterInnenMap, data.projekteMap, data.leistungskatalogMap]);
   const enrichedRechnungen = useMemo(() => enrichRechnungen(data.rechnungen, { kundenMap: data.kundenMap, projekteMap: data.projekteMap, beraterInnenMap: data.beraterInnenMap }), [data.rechnungen, data.kundenMap, data.projekteMap, data.beraterInnenMap]);
@@ -236,6 +243,35 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
       data.setRechnungen(list => list.map(r => (r.record_id === sourceId ? src : r)));
       try { await LivingAppsService.updateRechnungenEntry(sourceId, { berater: src.fields.berater }); } catch { data.fetchAll(); }
     });
+  }
+
+  function detailAnsprechpartner(record: Ansprechpartner, push = false) {
+    const rec = enrichedAnsprechpartner.find(r => r.record_id === record.record_id);
+    if (!rec) return;
+    const item: OverlayItem = { type: 'ansprechpartner', record: rec };
+    if (push) overlay.push(item); else overlay.replace(item);
+  }
+
+  async function submitAnsprechpartner(fields: Ansprechpartner['fields']) {
+    const editing = ansprechpartnerDialog?.editing;
+    if (editing) {
+      const prev = editing;
+      data.setAnsprechpartner(list => list.map(r => (r.record_id === editing.record_id ? { ...r, fields } : r)));
+      try {
+        await LivingAppsService.updateAnsprechpartnerEntry(editing.record_id, fields);
+      } catch (err) {
+        data.fetchAll();
+        throw err;
+      }
+      undoToast(`${appLabel('ansprechpartner')} — ${t('crud_updated')}`, async () => {
+        data.setAnsprechpartner(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
+        try { await LivingAppsService.updateAnsprechpartnerEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
+      });
+    } else {
+      await LivingAppsService.createAnsprechpartnerEntry(fields);
+      undoToast(`${appLabel('ansprechpartner')} — ${t('crud_created')}`);
+      data.fetchAll();
+    }
   }
 
   function detailKunden(record: Kunden, push = false) {
@@ -491,6 +527,16 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         enablePhotoScan={AI_PHOTO_SCAN['BeraterInnen']}
         enablePhotoLocation={AI_PHOTO_LOCATION['BeraterInnen']}
       />
+      <AnsprechpartnerDialog
+        open={ansprechpartnerDialog !== null}
+        onClose={() => setAnsprechpartnerDialog(null)}
+        onSubmit={submitAnsprechpartner}
+        defaultValues={ansprechpartnerDialog?.defaults}
+        recordId={ansprechpartnerDialog?.editing?.record_id}
+        kundenList={data.kunden}
+        enablePhotoScan={AI_PHOTO_SCAN['Ansprechpartner']}
+        enablePhotoLocation={AI_PHOTO_LOCATION['Ansprechpartner']}
+      />
       <KundenDialog
         open={kundenDialog !== null}
         onClose={() => setKundenDialog(null)}
@@ -517,6 +563,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         onSubmit={submitProjekte}
         defaultValues={projekteDialog?.defaults}
         recordId={projekteDialog?.editing?.record_id}
+        ansprechpartnerList={data.ansprechpartner}
         kundenList={data.kunden}
         beraterInnenList={data.beraterInnen}
         enablePhotoScan={AI_PHOTO_SCAN['Projekte']}
@@ -641,6 +688,21 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
               </>
             );
           }
+          if (top.type === 'ansprechpartner') {
+            return (
+              <>
+                <RecordHeader title={top.record.fields.vorname ?? appLabel('ansprechpartner')} subtitle={undefined} />
+                <AnsprechpartnerDetails
+                  record={top.record}
+                  kundenList={data.kunden}
+                  onOpenKunden={(r) => detailKunden(r, true)}
+                  projekteList={data.projekte}
+                  onOpenProjekte={(r) => detailProjekte(r, true)}
+                  onAddProjekte={perms.canWrite('projekte') ? () => setProjekteDialog({ defaults: { ansprechpartner_kunde: createRecordUrl(APP_IDS.ANSPRECHPARTNER, top.record.record_id) } }) : undefined}
+                />
+              </>
+            );
+          }
           if (top.type === 'kunden') {
             return (
               <>
@@ -648,6 +710,9 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
                 <KundenDetails
                   record={top.record}
                   projekteList={data.projekte}
+                  ansprechpartnerList={data.ansprechpartner}
+                  onOpenAnsprechpartner={(r) => detailAnsprechpartner(r, true)}
+                  onAddAnsprechpartner={perms.canWrite('ansprechpartner') ? () => setAnsprechpartnerDialog({ defaults: { kunde: createRecordUrl(APP_IDS.KUNDEN, top.record.record_id) } }) : undefined}
                   projekteKundeList={data.projekte}
                   onOpenProjekteKunde={(r) => detailProjekte(r, true)}
                   onAddProjekteKunde={perms.canWrite('projekte') ? () => setProjekteDialog({ defaults: { kunde: createRecordUrl(APP_IDS.KUNDEN, top.record.record_id) } }) : undefined}
@@ -685,6 +750,8 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
                 <RecordHeader title={top.record.fields.projektkennung ?? appLabel('projekte')} subtitle={top.record.fields.projektende ? formatDate(top.record.fields.projektende) : undefined} />
                 <ProjekteDetails
                   record={top.record}
+                  ansprechpartnerList={data.ansprechpartner}
+                  onOpenAnsprechpartner={(r) => detailAnsprechpartner(r, true)}
                   kundenList={data.kunden}
                   onOpenKunden={(r) => detailKunden(r, true)}
                   beraterInnenList={data.beraterInnen}
@@ -762,6 +829,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         }}
         canEdit={(top) => {
           if (top.type === 'beraterInnen') return perms.canWrite('berater/innen');
+          if (top.type === 'ansprechpartner') return perms.canWrite('ansprechpartner');
           if (top.type === 'kunden') return perms.canWrite('kunden');
           if (top.type === 'leistungskatalog') return perms.canWrite('leistungskatalog');
           if (top.type === 'projekte') return perms.canWrite('projekte');
@@ -773,6 +841,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         onEdit={(top) => {
           overlay.close();
           if (top.type === 'beraterInnen') setBeraterInnenDialog({ editing: top.record, defaults: top.record.fields });
+          if (top.type === 'ansprechpartner') setAnsprechpartnerDialog({ editing: top.record, defaults: top.record.fields });
           if (top.type === 'kunden') setKundenDialog({ editing: top.record, defaults: top.record.fields });
           if (top.type === 'leistungskatalog') setLeistungskatalogDialog({ editing: top.record, defaults: top.record.fields });
           if (top.type === 'projekte') setProjekteDialog({ editing: top.record, defaults: top.record.fields });
@@ -792,6 +861,12 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
       openEdit: (record: BeraterInnen) => (perms.canWrite('berater/innen') ? setBeraterInnenDialog({ editing: record, defaults: record.fields }) : refuse()),
       openDetail: (record: BeraterInnen) => detailBeraterInnen(record, false),
       canWrite: perms.canWrite('berater/innen'),
+    },
+    ansprechpartner: {
+      openCreate: (defaults?: AnsprechpartnerDialogDefaults) => (perms.canWrite('ansprechpartner') ? setAnsprechpartnerDialog({ defaults }) : refuse()),
+      openEdit: (record: Ansprechpartner) => (perms.canWrite('ansprechpartner') ? setAnsprechpartnerDialog({ editing: record, defaults: record.fields }) : refuse()),
+      openDetail: (record: Ansprechpartner) => detailAnsprechpartner(record, false),
+      canWrite: perms.canWrite('ansprechpartner'),
     },
     kunden: {
       openCreate: (defaults?: KundenDialogDefaults) => (perms.canWrite('kunden') ? setKundenDialog({ defaults }) : refuse()),
@@ -829,6 +904,6 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
       openDetail: (record: Rechnungen) => detailRechnungen(record, false),
       canWrite: perms.canWrite('rechnungen'),
     },
-    enriched: { beraterInnen: enrichedBeraterInnen, kunden: enrichedKunden, leistungskatalog: enrichedLeistungskatalog, projekte: enrichedProjekte, angebote: enrichedAngebote, zeiterfassung: enrichedZeiterfassung, rechnungen: enrichedRechnungen },
+    enriched: { beraterInnen: enrichedBeraterInnen, ansprechpartner: enrichedAnsprechpartner, kunden: enrichedKunden, leistungskatalog: enrichedLeistungskatalog, projekte: enrichedProjekte, angebote: enrichedAngebote, zeiterfassung: enrichedZeiterfassung, rechnungen: enrichedRechnungen },
   };
 }

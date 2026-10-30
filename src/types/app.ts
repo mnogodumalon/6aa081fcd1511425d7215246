@@ -65,6 +65,27 @@ export interface BeraterInnen {
   };
 }
 
+export interface Ansprechpartner {
+  record_id: string;
+  /** The API field. */
+  created_at: string;
+  updated_at: string | null;
+  /** Alias of created_at, filled by the read helpers. The API sends
+   *  snake_case only — reading `createdat` off a raw record yields
+   *  undefined, which type-checks and then crashes at runtime. */
+  createdat: string;
+  updatedat: string | null;
+  fields: {
+    bemerkung?: string;
+    hauptansprechpartner?: boolean;
+    kunde?: RecordUrl; // applookup -> URL zu 'Kunden' Record
+    vorname?: string;
+    nachname?: string;
+    email?: string;
+    telefon?: string;
+  };
+}
+
 export interface Kunden {
   record_id: string;
   /** The API field. */
@@ -142,7 +163,7 @@ export interface Projekte {
     projektstart_jahr?: string;
     projektstart_monat?: LookupValue;
     status?: LookupValue;
-    ansprechpartner_kunde?: string;
+    ansprechpartner_kunde?: RecordUrl; // applookup -> URL zu 'Ansprechpartner' Record
     letzter_schritt?: string;
     projektende?: string; // Format: YYYY-MM-DD oder ISO String
     notizen?: string;
@@ -247,6 +268,7 @@ export interface Rechnungen {
 
 export const APP_IDS = {
   BERATERINNEN: '6aa081c0c506683d75c76a89',
+  ANSPRECHPARTNER: '6ae4be9511027e5851c7eae9',
   KUNDEN: '6aa081c7132fedb98dca2728',
   LEISTUNGSKATALOG: '6aa081c82238262fa0d4700e',
   PROJEKTE: '6aa081c907043fa96898c8ca',
@@ -258,10 +280,10 @@ export const APP_IDS = {
 
 export const LOOKUP_OPTIONS: Record<string, Record<string, {key: string, label: string}[]>> = {
   'berater/innen': {
-    status: [{ key: "aktiv", get label() { return lookupLabel('berater/innen', 'status', "aktiv") ?? "Aktiv"; } }, { key: "urlaub", get label() { return lookupLabel('berater/innen', 'status', "urlaub") ?? "Urlaub"; } }, { key: "elternzeit", get label() { return lookupLabel('berater/innen', 'status', "elternzeit") ?? "Elternzeit"; } }, { key: "unternehmen_verlassen", get label() { return lookupLabel('berater/innen', 'status', "unternehmen_verlassen") ?? "Unternehmen verlassen"; } }, { key: "sonstiges", get label() { return lookupLabel('berater/innen', 'status', "sonstiges") ?? "Sonstiges"; } }],
+    status: [{ key: "urlaub", get label() { return lookupLabel('berater/innen', 'status', "urlaub") ?? "Urlaub"; } }, { key: "elternzeit", get label() { return lookupLabel('berater/innen', 'status', "elternzeit") ?? "Elternzeit"; } }, { key: "aktiv", get label() { return lookupLabel('berater/innen', 'status', "aktiv") ?? "Aktiv"; } }, { key: "unternehmen_verlassen", get label() { return lookupLabel('berater/innen', 'status', "unternehmen_verlassen") ?? "Unternehmen verlassen"; } }, { key: "sonstiges", get label() { return lookupLabel('berater/innen', 'status', "sonstiges") ?? "Sonstiges"; } }],
   },
   'kunden': {
-    kundentyp: [{ key: "firma", get label() { return lookupLabel('kunden', 'kundentyp', "firma") ?? "Firma"; } }, { key: "behoerde", get label() { return lookupLabel('kunden', 'kundentyp', "behoerde") ?? "Behörde"; } }, { key: "sonstiges", get label() { return lookupLabel('kunden', 'kundentyp', "sonstiges") ?? "Sonstiges"; } }, { key: "einzelperson", get label() { return lookupLabel('kunden', 'kundentyp', "einzelperson") ?? "Einzelperson"; } }],
+    kundentyp: [{ key: "einzelperson", get label() { return lookupLabel('kunden', 'kundentyp', "einzelperson") ?? "Einzelperson"; } }, { key: "firma", get label() { return lookupLabel('kunden', 'kundentyp', "firma") ?? "Firma"; } }, { key: "behoerde", get label() { return lookupLabel('kunden', 'kundentyp', "behoerde") ?? "Behörde"; } }, { key: "sonstiges", get label() { return lookupLabel('kunden', 'kundentyp', "sonstiges") ?? "Sonstiges"; } }],
     bevorzugte_kontaktart: [{ key: "email", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "email") ?? "E-Mail"; } }, { key: "telefon", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "telefon") ?? "Telefon"; } }, { key: "post", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "post") ?? "Post"; } }, { key: "persoenlich", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "persoenlich") ?? "Persönlich"; } }],
   },
   'leistungskatalog': {
@@ -269,7 +291,7 @@ export const LOOKUP_OPTIONS: Record<string, Record<string, {key: string, label: 
     einheit: [{ key: "stunde", get label() { return lookupLabel('leistungskatalog', 'einheit', "stunde") ?? "Stunde"; } }, { key: "tag", get label() { return lookupLabel('leistungskatalog', 'einheit', "tag") ?? "Tag"; } }, { key: "pauschal", get label() { return lookupLabel('leistungskatalog', 'einheit', "pauschal") ?? "Pauschal"; } }, { key: "monat", get label() { return lookupLabel('leistungskatalog', 'einheit', "monat") ?? "Monat"; } }],
   },
   'projekte': {
-    projektart: [{ key: "entwicklung", get label() { return lookupLabel('projekte', 'projektart', "entwicklung") ?? "Entwicklung"; } }, { key: "schulung", get label() { return lookupLabel('projekte', 'projektart', "schulung") ?? "Schulung"; } }, { key: "konzeption", get label() { return lookupLabel('projekte', 'projektart', "konzeption") ?? "Konzeption"; } }, { key: "support", get label() { return lookupLabel('projekte', 'projektart', "support") ?? "Support"; } }, { key: "sonstiges", get label() { return lookupLabel('projekte', 'projektart', "sonstiges") ?? "Sonstiges"; } }, { key: "inklusionsbetriebe", get label() { return lookupLabel('projekte', 'projektart', "inklusionsbetriebe") ?? "Inklusionsbetriebe"; } }, { key: "interimsgeschaeftsfuehrung", get label() { return lookupLabel('projekte', 'projektart', "interimsgeschaeftsfuehrung") ?? "Interimsgeschäftsführung"; } }, { key: "projekte_inklusion", get label() { return lookupLabel('projekte', 'projektart', "projekte_inklusion") ?? "Projekte Inklusion"; } }, { key: "strategieberatung", get label() { return lookupLabel('projekte', 'projektart', "strategieberatung") ?? "Strategieberatung"; } }, { key: "coaching", get label() { return lookupLabel('projekte', 'projektart', "coaching") ?? "Coaching"; } }, { key: "personalprojekte", get label() { return lookupLabel('projekte', 'projektart', "personalprojekte") ?? "Personalprojekte"; } }, { key: "sonstige_projekte", get label() { return lookupLabel('projekte', 'projektart', "sonstige_projekte") ?? "Sonstiges / Andere Projekte"; } }, { key: "workshops_seminare", get label() { return lookupLabel('projekte', 'projektart', "workshops_seminare") ?? "Workshops / Seminare"; } }, { key: "immobilienprojekte", get label() { return lookupLabel('projekte', 'projektart', "immobilienprojekte") ?? "Immobilienprojekte"; } }, { key: "it_beratung", get label() { return lookupLabel('projekte', 'projektart', "it_beratung") ?? "IT-Beratung"; } }, { key: "it_projekte", get label() { return lookupLabel('projekte', 'projektart', "it_projekte") ?? "IT-Projekte"; } }],
+    projektart: [{ key: "it_beratung", get label() { return lookupLabel('projekte', 'projektart', "it_beratung") ?? "IT-Beratung"; } }, { key: "entwicklung", get label() { return lookupLabel('projekte', 'projektart', "entwicklung") ?? "Entwicklung"; } }, { key: "schulung", get label() { return lookupLabel('projekte', 'projektart', "schulung") ?? "Schulung"; } }, { key: "konzeption", get label() { return lookupLabel('projekte', 'projektart', "konzeption") ?? "Konzeption"; } }, { key: "support", get label() { return lookupLabel('projekte', 'projektart', "support") ?? "Support"; } }, { key: "sonstiges", get label() { return lookupLabel('projekte', 'projektart', "sonstiges") ?? "Sonstiges"; } }, { key: "inklusionsbetriebe", get label() { return lookupLabel('projekte', 'projektart', "inklusionsbetriebe") ?? "Inklusionsbetriebe"; } }, { key: "interimsgeschaeftsfuehrung", get label() { return lookupLabel('projekte', 'projektart', "interimsgeschaeftsfuehrung") ?? "Interimsgeschäftsführung"; } }, { key: "projekte_inklusion", get label() { return lookupLabel('projekte', 'projektart', "projekte_inklusion") ?? "Projekte Inklusion"; } }, { key: "strategieberatung", get label() { return lookupLabel('projekte', 'projektart', "strategieberatung") ?? "Strategieberatung"; } }, { key: "coaching", get label() { return lookupLabel('projekte', 'projektart', "coaching") ?? "Coaching"; } }, { key: "personalprojekte", get label() { return lookupLabel('projekte', 'projektart', "personalprojekte") ?? "Personalprojekte"; } }, { key: "sonstige_projekte", get label() { return lookupLabel('projekte', 'projektart', "sonstige_projekte") ?? "Sonstiges / Andere Projekte"; } }, { key: "workshops_seminare", get label() { return lookupLabel('projekte', 'projektart', "workshops_seminare") ?? "Workshops / Seminare"; } }, { key: "immobilienprojekte", get label() { return lookupLabel('projekte', 'projektart', "immobilienprojekte") ?? "Immobilienprojekte"; } }, { key: "it_projekte", get label() { return lookupLabel('projekte', 'projektart', "it_projekte") ?? "IT-Projekte"; } }],
     projektstart_monat: [{ key: "januar", get label() { return lookupLabel('projekte', 'projektstart_monat', "januar") ?? "Januar"; } }, { key: "februar", get label() { return lookupLabel('projekte', 'projektstart_monat', "februar") ?? "Februar"; } }, { key: "maerz", get label() { return lookupLabel('projekte', 'projektstart_monat', "maerz") ?? "März"; } }, { key: "april", get label() { return lookupLabel('projekte', 'projektstart_monat', "april") ?? "April"; } }, { key: "mai", get label() { return lookupLabel('projekte', 'projektstart_monat', "mai") ?? "Mai"; } }, { key: "juni", get label() { return lookupLabel('projekte', 'projektstart_monat', "juni") ?? "Juni"; } }, { key: "juli", get label() { return lookupLabel('projekte', 'projektstart_monat', "juli") ?? "Juli"; } }, { key: "august", get label() { return lookupLabel('projekte', 'projektstart_monat', "august") ?? "August"; } }, { key: "september", get label() { return lookupLabel('projekte', 'projektstart_monat', "september") ?? "September"; } }, { key: "oktober", get label() { return lookupLabel('projekte', 'projektstart_monat', "oktober") ?? "Oktober"; } }, { key: "november", get label() { return lookupLabel('projekte', 'projektstart_monat', "november") ?? "November"; } }, { key: "dezember", get label() { return lookupLabel('projekte', 'projektstart_monat', "dezember") ?? "Dezember"; } }],
     status: [{ key: "in_bearbeitung", get label() { return lookupLabel('projekte', 'status', "in_bearbeitung") ?? "In Bearbeitung"; } }, { key: "akquise", get label() { return lookupLabel('projekte', 'status', "akquise") ?? "Akquise"; } }, { key: "abgeschlossen", get label() { return lookupLabel('projekte', 'status', "abgeschlossen") ?? "Abgeschlossen"; } }],
   },
@@ -284,7 +306,7 @@ export const LOOKUP_OPTIONS: Record<string, Record<string, {key: string, label: 
   },
   'rechnungen': {
     rechnungsstatus: [{ key: "offen", get label() { return lookupLabel('rechnungen', 'rechnungsstatus', "offen") ?? "Offen"; } }, { key: "bezahlt", get label() { return lookupLabel('rechnungen', 'rechnungsstatus', "bezahlt") ?? "Bezahlt"; } }, { key: "storniert", get label() { return lookupLabel('rechnungen', 'rechnungsstatus', "storniert") ?? "Storniert"; } }, { key: "ueberfaellig", get label() { return lookupLabel('rechnungen', 'rechnungsstatus', "ueberfaellig") ?? "Überfällig"; } }],
-    abrechnungsmonat: [{ key: "januar", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "januar") ?? "Januar"; } }, { key: "februar", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "februar") ?? "Februar"; } }, { key: "maerz", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "maerz") ?? "März"; } }, { key: "april", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "april") ?? "April"; } }, { key: "mai", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "mai") ?? "Mai"; } }, { key: "juni", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "juni") ?? "Juni"; } }, { key: "juli", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "juli") ?? "Juli"; } }, { key: "august", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "august") ?? "August"; } }, { key: "september", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "september") ?? "September"; } }, { key: "november", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "november") ?? "November"; } }, { key: "dezember", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "dezember") ?? "Dezember"; } }, { key: "oktober", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "oktober") ?? "Oktober"; } }],
+    abrechnungsmonat: [{ key: "januar", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "januar") ?? "Januar"; } }, { key: "februar", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "februar") ?? "Februar"; } }, { key: "maerz", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "maerz") ?? "März"; } }, { key: "april", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "april") ?? "April"; } }, { key: "mai", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "mai") ?? "Mai"; } }, { key: "juni", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "juni") ?? "Juni"; } }, { key: "juli", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "juli") ?? "Juli"; } }, { key: "august", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "august") ?? "August"; } }, { key: "september", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "september") ?? "September"; } }, { key: "oktober", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "oktober") ?? "Oktober"; } }, { key: "november", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "november") ?? "November"; } }, { key: "dezember", get label() { return lookupLabel('rechnungen', 'abrechnungsmonat', "dezember") ?? "Dezember"; } }],
     freigabestatus: [{ key: "nicht_zugewiesen", get label() { return lookupLabel('rechnungen', 'freigabestatus', "nicht_zugewiesen") ?? "Noch nicht zugewiesen"; } }, { key: "ausstehend", get label() { return lookupLabel('rechnungen', 'freigabestatus', "ausstehend") ?? "Freigabe ausstehend"; } }, { key: "freigegeben", get label() { return lookupLabel('rechnungen', 'freigabestatus', "freigegeben") ?? "Freigegeben"; } }, { key: "abgelehnt", get label() { return lookupLabel('rechnungen', 'freigabestatus', "abgelehnt") ?? "Abgelehnt"; } }],
   },
 };
@@ -321,6 +343,15 @@ export const FIELD_TYPES: Record<string, Record<string, string>> = {
     'telefon_geschaeftlich': 'string/tel',
     'leistungen': 'multipleapplookup/select',
     'projekte': 'multipleapplookup/select',
+  },
+  'ansprechpartner': {
+    'bemerkung': 'string/textarea',
+    'hauptansprechpartner': 'bool',
+    'kunde': 'applookup/select',
+    'vorname': 'string/text',
+    'nachname': 'string/text',
+    'email': 'string/email',
+    'telefon': 'string/tel',
   },
   'kunden': {
     'kundenname': 'string/text',
@@ -365,7 +396,7 @@ export const FIELD_TYPES: Record<string, Record<string, string>> = {
     'projektstart_jahr': 'string/text',
     'projektstart_monat': 'lookup/select',
     'status': 'lookup/radio',
-    'ansprechpartner_kunde': 'string/text',
+    'ansprechpartner_kunde': 'applookup/select',
     'letzter_schritt': 'string/textarea',
     'projektende': 'date/date',
     'notizen': 'string/textarea',
@@ -442,6 +473,7 @@ export const HUB_TOPOLOGY: Record<string, { field: string; entity: string }[]> =
     { field: 'freigabe_zustaendig', entity: 'rechnungen' },
   ],
   'kunden': [
+    { field: 'kunde', entity: 'ansprechpartner' },
     { field: 'kunde', entity: 'projekte' },
     { field: 'kunde', entity: 'angebote' },
     { field: 'kunde', entity: 'rechnungen' },
@@ -463,6 +495,7 @@ type StripLookup<T> = {
 
 // Helper Types for creating new records (lookup fields as plain strings for API)
 export type CreateBeraterInnen = StripLookup<BeraterInnen['fields']>;
+export type CreateAnsprechpartner = StripLookup<Ansprechpartner['fields']>;
 export type CreateKunden = StripLookup<Kunden['fields']>;
 export type CreateLeistungskatalog = StripLookup<Leistungskatalog['fields']>;
 export type CreateProjekte = StripLookup<Projekte['fields']>;

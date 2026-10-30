@@ -1369,6 +1369,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
         defaultValues={createProjekteInitial
           ? ({ projektkennung: createProjekteInitial } as any)
           : undefined}
+        ansprechpartnerList={[]}
         kundenList={kundenList}
         beraterInnenList={beraterInnenList}
       />

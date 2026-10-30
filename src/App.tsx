@@ -21,6 +21,8 @@ const IntentAngebotErstellenPage = lazy(() => import('@/pages/intents/AngebotErs
 const IntentRechnungErstellenPage = lazy(() => import('@/pages/intents/RechnungErstellenPage'));
 const IntentKundeBearbeitenPage = lazy(() => import('@/pages/intents/KundeBearbeitenPage'));
 const IntentLeistungenZuweisenPage = lazy(() => import('@/pages/intents/LeistungenZuweisenPage'));
+const IntentFreigabenVerwaltenPage = lazy(() => import('@/pages/intents/FreigabenVerwaltenPage'));
+const IntentKundeZuweisenPage = lazy(() => import('@/pages/intents/KundeZuweisenPage'));
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
 // dashboard users never pay for them, anonymous visitors skip the dashboard.
@@ -38,8 +40,6 @@ const IntentLeistungenZuweisenPage = lazy(() => import('@/pages/intents/Leistung
 // arrival) must not tear the element down mid-chat; the element follows
 // <html lang> itself. Hidden on anonymous public routes; its 401 guard is
 // the backstop, not the mechanism.
-const IntentFreigabenVerwaltenPage = lazy(() => import('@/pages/intents/FreigabenVerwaltenPage'));
-const IntentKundeZuweisenPage = lazy(() => import('@/pages/intents/KundeZuweisenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —

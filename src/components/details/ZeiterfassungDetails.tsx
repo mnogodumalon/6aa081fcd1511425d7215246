@@ -61,7 +61,7 @@ export function ZeiterfassungDetails({
         <RecordRelation
           label={fieldLabel('zeiterfassung', 'projekt')}
           name={projektTarget?.fields.projektkennung ?? '—'}
-          meta={[projektTarget?.fields.projektstart_jahr, projektTarget?.fields.ansprechpartner_kunde].filter(Boolean).join(' · ') || undefined}
+          meta={[projektTarget?.fields.projektstart_jahr].filter(Boolean).join(' · ') || undefined}
           onClick={projektTarget && onOpenProjekte ? () => onOpenProjekte!(projektTarget!) : undefined}
         />
         <RecordRelation

@@ -3,6 +3,7 @@
  *
  * Props: open, onClose, onSubmit(fields) => Promise<void>, defaultValues?,
  * recordId? (pass when EDITING — enables the attachments section),
+ * ansprechpartnerList (full hook array — resolves the Ansprechpartner applookup),
  * kundenList (full hook array — resolves the Kunden applookup),
  * beraterInnenList (full hook array — resolves the BeraterInnen applookup),
  * enablePhotoScan?, enablePhotoLocation?.
@@ -15,7 +16,7 @@
  *  ✓ useState<ProjekteDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Projekte, Kunden, BeraterInnen, LookupValue } from '@/types/app';
+import type { Projekte, Ansprechpartner, Kunden, BeraterInnen, LookupValue } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -37,6 +38,7 @@ import {
   SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { Combobox } from '@/components/Combobox';
+import { AnsprechpartnerDialog } from '@/components/dialogs/AnsprechpartnerDialog';
 import { KundenDialog } from '@/components/dialogs/KundenDialog';
 import { BeraterInnenDialog } from '@/components/dialogs/BeraterInnenDialog';
 import { DatePicker } from '@/components/DatePicker';
@@ -62,6 +64,7 @@ interface ProjekteDialogProps {
   defaultValues?: ProjekteDialogDefaults;
   /** Record id when editing — enables the attachments section. Omit on create. */
   recordId?: string;
+  ansprechpartnerList: Ansprechpartner[];
   kundenList: Kunden[];
   beraterInnenList: BeraterInnen[];
   enablePhotoScan?: boolean;
@@ -77,6 +80,7 @@ const NORMALIZE_LOOKUPS: Record<string, readonly { key: string; label: string }[
   status: LOOKUP_OPTIONS['projekte']?.['status'] ?? [],
 };
 const NORMALIZE_APPLOOKUPS: Record<string, string> = {
+  ansprechpartner_kunde: APP_IDS.ANSPRECHPARTNER,
   kunde: APP_IDS.KUNDEN,
   projektleitung: APP_IDS.BERATERINNEN,
 };
@@ -95,7 +99,7 @@ function normalizeDefaults(values: Record<string, unknown>): Record<string, unkn
   return out;
 }
 
-export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordId, kundenList, beraterInnenList, enablePhotoScan = true, enablePhotoLocation = true }: ProjekteDialogProps) {
+export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordId, ansprechpartnerList, kundenList, beraterInnenList, enablePhotoScan = true, enablePhotoLocation = true }: ProjekteDialogProps) {
   const [fields, setFields] = useState<Partial<Projekte['fields']>>({});
   const [saving, setSaving] = useState(false);
   const normalizedDefaults = useMemo<Record<string, unknown> | undefined>(
@@ -113,6 +117,23 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
       return true;
     }
   }, [fields, normalizedDefaults]);
+  // Inline-Create state for "Ansprechpartner" target. The dropdown's
+  // "+ Neuer …" option opens a sub-dialog; on submit we POST, add the new
+  // record to the local `extraAnsprechpartner` list, and select it in
+  // the originating Combobox via the captured `createAnsprechpartnerField`.
+  const [createAnsprechpartnerOpen, setCreateAnsprechpartnerOpen] = useState(false);
+  const [createAnsprechpartnerInitial, setCreateAnsprechpartnerInitial] = useState('');
+  const [createAnsprechpartnerField, setCreateAnsprechpartnerField] = useState<string>('');
+  const [extraAnsprechpartner, setExtraAnsprechpartner] = useState< Ansprechpartner[]>([]);
+  const ansprechpartnerListAll = useMemo(
+    () => [...ansprechpartnerList, ...extraAnsprechpartner],
+    [ansprechpartnerList, extraAnsprechpartner],
+  );
+  function openCreateAnsprechpartner(fieldKey: string, q: string) {
+    setCreateAnsprechpartnerField(fieldKey);
+    setCreateAnsprechpartnerInitial(q);
+    setCreateAnsprechpartnerOpen(true);
+  }
   // Inline-Create state for "Kunden" target. The dropdown's
   // "+ Neuer …" option opens a sub-dialog; on submit we POST, add the new
   // record to the local `extraKunden` list, and select it in
@@ -177,10 +198,11 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
   // operands can resolve to numeric fields on the target record.
   const computedContext = useMemo<ComputedContext>(() => ({
     lookupLists: {
+      'ansprechpartner_kunde': ansprechpartnerList,
       'kunde': kundenList,
       'projektleitung': beraterInnenList,
     },
-  }), [kundenList, beraterInnenList, ]);
+  }), [ansprechpartnerList, kundenList, beraterInnenList, ]);
   const computedValues = useMemo<Record<string, number | null>>(() => {
     let out: Record<string, number | null> = {};
     const entries = Object.entries(formEnhancements.computed);
@@ -296,6 +318,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
       if (parts.length) {
         contextParts.push(`<photo-metadata>\nThe following metadata was extracted from the photo\'s EXIF data:\n${parts.join('\n')}\n</photo-metadata>`);
       }
+      contextParts.push(`<available-records field="ansprechpartner_kunde" entity="Ansprechpartner">\n${JSON.stringify(ansprechpartnerList.map(r => ({ record_id: r.record_id, ...r.fields })), null, 2)}\n</available-records>`);
       contextParts.push(`<available-records field="kunde" entity="Kunden">\n${JSON.stringify(kundenList.map(r => ({ record_id: r.record_id, ...r.fields })), null, 2)}\n</available-records>`);
       contextParts.push(`<available-records field="projektleitung" entity="Berater/innen">\n${JSON.stringify(beraterInnenList.map(r => ({ record_id: r.record_id, ...r.fields })), null, 2)}\n</available-records>`);
       if (usePersonalInfo) {
@@ -307,7 +330,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
         }
       }
       const photoContext = contextParts.length ? contextParts.join('\n') : undefined;
-      const schema = `{\n  "projektkennung": string | null, // Projektkennung\n  "projektnummer": number | null, // Projektnummer (ganze Zahl)\n  "projektart": LookupValue | null, // Projektart (select one key: "entwicklung" | "schulung" | "konzeption" | "support" | "sonstiges" | "inklusionsbetriebe" | "interimsgeschaeftsfuehrung" | "projekte_inklusion" | "strategieberatung" | "coaching" | "personalprojekte" | "sonstige_projekte" | "workshops_seminare" | "immobilienprojekte" | "it_beratung" | "it_projekte") mapping: entwicklung=Entwicklung, schulung=Schulung, konzeption=Konzeption, support=Support, sonstiges=Sonstiges, inklusionsbetriebe=Inklusionsbetriebe, interimsgeschaeftsfuehrung=Interimsgeschäftsführung, projekte_inklusion=Projekte Inklusion, strategieberatung=Strategieberatung, coaching=Coaching, personalprojekte=Personalprojekte, sonstige_projekte=Sonstiges / Andere Projekte, workshops_seminare=Workshops / Seminare, immobilienprojekte=Immobilienprojekte, it_beratung=IT-Beratung, it_projekte=IT-Projekte\n  "projektstart_jahr": string | null, // Startjahr\n  "projektstart_monat": LookupValue | null, // Startmonat (select one key: "januar" | "februar" | "maerz" | "april" | "mai" | "juni" | "juli" | "august" | "september" | "oktober" | "november" | "dezember") mapping: januar=Januar, februar=Februar, maerz=März, april=April, mai=Mai, juni=Juni, juli=Juli, august=August, september=September, oktober=Oktober, november=November, dezember=Dezember\n  "status": LookupValue | null, // Projektstatus (select one key: "in_bearbeitung" | "akquise" | "abgeschlossen") mapping: in_bearbeitung=In Bearbeitung, akquise=Akquise, abgeschlossen=Abgeschlossen\n  "ansprechpartner_kunde": string | null, // Ansprechpartner beim Kunden\n  "letzter_schritt": string | null, // Letzter Schritt / aktueller Stand\n  "projektende": string | null, // YYYY-MM-DD\n  "notizen": string | null, // Notizen\n  "kunde": string | null, // Display name from Kunden (see <available-records>)\n  "projektleitung": string | null, // Display name from Berater/innen (see <available-records>)\n}`;
+      const schema = `{\n  "projektkennung": string | null, // Projektkennung\n  "projektnummer": number | null, // Projektnummer (ganze Zahl)\n  "projektart": LookupValue | null, // Projektart (select one key: "it_beratung" | "entwicklung" | "schulung" | "konzeption" | "support" | "sonstiges" | "inklusionsbetriebe" | "interimsgeschaeftsfuehrung" | "projekte_inklusion" | "strategieberatung" | "coaching" | "personalprojekte" | "sonstige_projekte" | "workshops_seminare" | "immobilienprojekte" | "it_projekte") mapping: it_beratung=IT-Beratung, entwicklung=Entwicklung, schulung=Schulung, konzeption=Konzeption, support=Support, sonstiges=Sonstiges, inklusionsbetriebe=Inklusionsbetriebe, interimsgeschaeftsfuehrung=Interimsgeschäftsführung, projekte_inklusion=Projekte Inklusion, strategieberatung=Strategieberatung, coaching=Coaching, personalprojekte=Personalprojekte, sonstige_projekte=Sonstiges / Andere Projekte, workshops_seminare=Workshops / Seminare, immobilienprojekte=Immobilienprojekte, it_projekte=IT-Projekte\n  "projektstart_jahr": string | null, // Startjahr\n  "projektstart_monat": LookupValue | null, // Startmonat (select one key: "januar" | "februar" | "maerz" | "april" | "mai" | "juni" | "juli" | "august" | "september" | "oktober" | "november" | "dezember") mapping: januar=Januar, februar=Februar, maerz=März, april=April, mai=Mai, juni=Juni, juli=Juli, august=August, september=September, oktober=Oktober, november=November, dezember=Dezember\n  "status": LookupValue | null, // Projektstatus (select one key: "in_bearbeitung" | "akquise" | "abgeschlossen") mapping: in_bearbeitung=In Bearbeitung, akquise=Akquise, abgeschlossen=Abgeschlossen\n  "ansprechpartner_kunde": string | null, // Display name from Ansprechpartner (see <available-records>)\n  "letzter_schritt": string | null, // Letzter Schritt / aktueller Stand\n  "projektende": string | null, // YYYY-MM-DD\n  "notizen": string | null, // Notizen\n  "kunde": string | null, // Display name from Kunden (see <available-records>)\n  "projektleitung": string | null, // Display name from Berater/innen (see <available-records>)\n}`;
       const raw = await extractFromInput<Record<string, unknown>>(schema, {
         dataUri: uri,
         userText: aiText.trim() || undefined,
@@ -320,10 +343,15 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
           const n = name.toLowerCase().trim();
           return candidates.some(c => c.toLowerCase().includes(n) || n.includes(c.toLowerCase()));
         }
-        const applookupKeys = new Set<string>(["kunde", "projektleitung"]);
+        const applookupKeys = new Set<string>(["ansprechpartner_kunde", "kunde", "projektleitung"]);
         for (const [k, v] of Object.entries(raw)) {
           if (applookupKeys.has(k)) continue;
           if (v != null) merged[k] = v;
+        }
+        const ansprechpartner_kundeName = raw['ansprechpartner_kunde'] as string | null;
+        if (ansprechpartner_kundeName) {
+          const ansprechpartner_kundeMatch = ansprechpartnerList.find(r => matchName(ansprechpartner_kundeName!, [[r.fields.vorname ?? '', r.fields.nachname ?? ''].filter(Boolean).join(' ')]));
+          if (ansprechpartner_kundeMatch) merged['ansprechpartner_kunde'] = createRecordUrl(APP_IDS.ANSPRECHPARTNER, ansprechpartner_kundeMatch.record_id);
         }
         const kundeName = raw['kunde'] as string | null;
         if (kundeName) {
@@ -424,6 +452,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
           <SelectTrigger id="projektart" className="max-sm:h-11"><SelectValue placeholder="" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">—</SelectItem>
+            <SelectItem value="it_beratung">{lookupLabel('projekte', 'projektart', 'it_beratung') ?? 'IT-Beratung'}</SelectItem>
             <SelectItem value="entwicklung">{lookupLabel('projekte', 'projektart', 'entwicklung') ?? 'Entwicklung'}</SelectItem>
             <SelectItem value="schulung">{lookupLabel('projekte', 'projektart', 'schulung') ?? 'Schulung'}</SelectItem>
             <SelectItem value="konzeption">{lookupLabel('projekte', 'projektart', 'konzeption') ?? 'Konzeption'}</SelectItem>
@@ -438,7 +467,6 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
             <SelectItem value="sonstige_projekte">{lookupLabel('projekte', 'projektart', 'sonstige_projekte') ?? 'Sonstiges / Andere Projekte'}</SelectItem>
             <SelectItem value="workshops_seminare">{lookupLabel('projekte', 'projektart', 'workshops_seminare') ?? 'Workshops / Seminare'}</SelectItem>
             <SelectItem value="immobilienprojekte">{lookupLabel('projekte', 'projektart', 'immobilienprojekte') ?? 'Immobilienprojekte'}</SelectItem>
-            <SelectItem value="it_beratung">{lookupLabel('projekte', 'projektart', 'it_beratung') ?? 'IT-Beratung'}</SelectItem>
             <SelectItem value="it_projekte">{lookupLabel('projekte', 'projektart', 'it_projekte') ?? 'IT-Projekte'}</SelectItem>
           </SelectContent>
         </Select>
@@ -540,11 +568,17 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     'ansprechpartner_kunde': (
       <div key="ansprechpartner_kunde" className="space-y-1.5">
         <Label htmlFor="ansprechpartner_kunde">{fieldLabel('projekte', 'ansprechpartner_kunde')}</Label>
-        <Input
+        <Combobox
           id="ansprechpartner_kunde"
           placeholder=""
-          value={fields.ansprechpartner_kunde ?? ''}
-          onChange={e => setFields(f => ({ ...f, ansprechpartner_kunde: e.target.value }))}
+          items={ansprechpartnerListAll.map(r => ({
+            id: r.record_id,
+            label: String(r.fields.vorname ?? r.record_id),
+          }))}
+          value={extractRecordId(fields.ansprechpartner_kunde)}
+          onChange={id => setFields(f => ({ ...f, ansprechpartner_kunde: id ? createRecordUrl(APP_IDS.ANSPRECHPARTNER, id) : undefined }))}
+          onCreateNew={(q) => openCreateAnsprechpartner("ansprechpartner_kunde", q)}
+          createLabel={t('create_in', { entity: appLabel('ansprechpartner') })}
         />
       </div>
     ),
@@ -641,7 +675,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
   // eine Map { lookupKey: label } für ALLE Felder des Target-Schemas. Wird
   // beim Render-Walk gefiltert auf die in der computed-Formel tatsächlich
   // referenzierten lookupKeys (siehe applookupRefs unten).
-  const APPLOOKUP_LABELS: Record<string, Record<string, string>> = {"kunde": {"kundenname": "Name / Firmenname", "kundentyp": "Kundentyp", "email": "E-Mail", "telefon": "Telefon", "strasse": "Straße", "hausnummer": "Hausnummer", "plz": "Postleitzahl", "ort": "Ort", "re_strasse": "Rechnungsstraße", "re_hausnummer": "Rechnungs-Hausnummer", "re_plz": "Rechnungs-Postleitzahl", "re_ort": "Rechnungs-Ort", "anlagedatum": "Anlagedatum", "ap_titel": "Titel Ansprechpartner", "ap_vorname": "Vorname Ansprechpartner", "ap_nachname": "Nachname Ansprechpartner", "ap_email": "E-Mail Ansprechpartner", "ap_telefon": "Telefon Ansprechpartner", "bevorzugte_kontaktart": "Bevorzugte Kontaktart", "letzter_kontakt_datum": "Datum letzter Kontakt", "letzter_kontakt_ansprechpartner": "Ansprechpartner beim letzten Kontakt", "notizen": "Notizen", "laufende_projekte": "Aktuell laufende Projekte"}, "projektleitung": {"nachname": "Nachname", "vorname": "Vorname", "titel": "Titel (optional)", "strasse": "Straße (privat)", "hausnummer": "Hausnummer (privat)", "plz": "Postleitzahl (privat)", "ort": "Ort (privat)", "email_beruflich": "E-Mail (beruflich)", "email_privat": "E-Mail (privat)", "telefon": "Telefon (privat)", "einstiegsdatum": "Einstiegsdatum", "status": "Status", "stundensatz": "Stundensatz (€/h)", "sonstiges_1": "Sonstige Anmerkungen (1)", "sonstiges_2": "Sonstige Anmerkungen (2)", "strasse_geschaeftlich": "Straße (geschäftlich)", "hausnummer_geschaeftlich": "Hausnummer (geschäftlich)", "plz_geschaeftlich": "Postleitzahl (geschäftlich)", "ort_geschaeftlich": "Ort (geschäftlich)", "telefon_geschaeftlich": "Telefon (geschäftlich)", "leistungen": "Durchführbare Leistungen", "projekte": "Aktuell zugewiesene Projekte"}};
+  const APPLOOKUP_LABELS: Record<string, Record<string, string>> = {"ansprechpartner_kunde": {"bemerkung": "Bemerkung", "hauptansprechpartner": "Hauptansprechpartner", "kunde": "Kunde", "vorname": "Vorname", "nachname": "Nachname", "email": "E-Mail", "telefon": "Telefon"}, "kunde": {"kundenname": "Name / Firmenname", "kundentyp": "Kundentyp", "email": "E-Mail", "telefon": "Telefon", "strasse": "Straße", "hausnummer": "Hausnummer", "plz": "Postleitzahl", "ort": "Ort", "re_strasse": "Rechnungsstraße", "re_hausnummer": "Rechnungs-Hausnummer", "re_plz": "Rechnungs-Postleitzahl", "re_ort": "Rechnungs-Ort", "anlagedatum": "Anlagedatum", "ap_titel": "Titel Ansprechpartner", "ap_vorname": "Vorname Ansprechpartner", "ap_nachname": "Nachname Ansprechpartner", "ap_email": "E-Mail Ansprechpartner", "ap_telefon": "Telefon Ansprechpartner", "bevorzugte_kontaktart": "Bevorzugte Kontaktart", "letzter_kontakt_datum": "Datum letzter Kontakt", "letzter_kontakt_ansprechpartner": "Ansprechpartner beim letzten Kontakt", "notizen": "Notizen", "laufende_projekte": "Aktuell laufende Projekte"}, "projektleitung": {"nachname": "Nachname", "vorname": "Vorname", "titel": "Titel (optional)", "strasse": "Straße (privat)", "hausnummer": "Hausnummer (privat)", "plz": "Postleitzahl (privat)", "ort": "Ort (privat)", "email_beruflich": "E-Mail (beruflich)", "email_privat": "E-Mail (privat)", "telefon": "Telefon (privat)", "einstiegsdatum": "Einstiegsdatum", "status": "Status", "stundensatz": "Stundensatz (€/h)", "sonstiges_1": "Sonstige Anmerkungen (1)", "sonstiges_2": "Sonstige Anmerkungen (2)", "strasse_geschaeftlich": "Straße (geschäftlich)", "hausnummer_geschaeftlich": "Hausnummer (geschäftlich)", "plz_geschaeftlich": "Postleitzahl (geschäftlich)", "ort_geschaeftlich": "Ort (geschäftlich)", "telefon_geschaeftlich": "Telefon (geschäftlich)", "leistungen": "Durchführbare Leistungen", "projekte": "Aktuell zugewiesene Projekte"}};
   const inputFields = useMemo(() => flattenFieldOrder(orderedFields), [orderedFieldsKey]);
   const backendFieldSet = useMemo(() => new Set(inputFields), [inputFields.join(',')]);
   const virtualComputed = useMemo(
@@ -1022,6 +1056,26 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
         </form>
       </DialogContent>
     </Dialog>
+    {createAnsprechpartnerOpen && (
+      <AnsprechpartnerDialog
+        open={createAnsprechpartnerOpen}
+        onClose={() => setCreateAnsprechpartnerOpen(false)}
+        onSubmit={async (newFields) => {
+          const result = await LivingAppsService.createAnsprechpartnerEntry(newFields as any) as { id?: string };
+          if (result?.id) {
+            const newRec = { record_id: result.id, fields: newFields } as unknown as Ansprechpartner;
+            setExtraAnsprechpartner(prev => [...prev, newRec]);
+            const url = createRecordUrl(APP_IDS.ANSPRECHPARTNER, result.id);
+            setFields(prev => ({ ...prev, [createAnsprechpartnerField]: url } as any));
+          }
+          setCreateAnsprechpartnerOpen(false);
+        }}
+        defaultValues={createAnsprechpartnerInitial
+          ? ({ vorname: createAnsprechpartnerInitial } as any)
+          : undefined}
+        kundenList={kundenList}
+      />
+    )}
     {createKundenOpen && (
       <KundenDialog
         open={createKundenOpen}

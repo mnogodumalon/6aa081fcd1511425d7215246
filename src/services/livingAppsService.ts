@@ -2,7 +2,7 @@
 import { APP_IDS, LOOKUP_OPTIONS, FIELD_TYPES } from '@/types/app';
 import { ensureUploadableImage } from '@/lib/ai';
 import { REST_URL } from '@/lib/origin';
-import type { BeraterInnen, Kunden, Leistungskatalog, Projekte, Angebote, Zeiterfassung, Rechnungen, CreateBeraterInnen, CreateKunden, CreateLeistungskatalog, CreateProjekte, CreateAngebote, CreateZeiterfassung, CreateRechnungen } from '@/types/app';
+import type { BeraterInnen, Ansprechpartner, Kunden, Leistungskatalog, Projekte, Angebote, Zeiterfassung, Rechnungen, CreateBeraterInnen, CreateAnsprechpartner, CreateKunden, CreateLeistungskatalog, CreateProjekte, CreateAngebote, CreateZeiterfassung, CreateRechnungen } from '@/types/app';
 
 // Base Configuration — the host is a RUNTIME fact (lib/origin.ts):
 // a bundle copied to another LA instance must talk to THAT instance.
@@ -471,6 +471,44 @@ export class LivingAppsService {
   }
   static async deleteBeraterInnenEntry(id: string) {
     return callApi('DELETE', `/apps/${APP_IDS.BERATERINNEN}/records/${id}`);
+  }
+
+  // --- ANSPRECHPARTNER ---
+  static async getAnsprechpartner(): Promise<Ansprechpartner[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.ANSPRECHPARTNER}/records`);
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Ansprechpartner[];
+    return hydrateRecords(records, 'ansprechpartner');
+  }
+  static async queryAnsprechpartner(q: RecordQuery = {}): Promise<Ansprechpartner[]> {
+    const data = await callApi('GET', `/apps/${APP_IDS.ANSPRECHPARTNER}/records${recordQueryString(q)}`, undefined, { signal: q.signal });
+    const records = Object.entries(data).map(([id, rec]: [string, any]) => ({
+      record_id: id, ...rec,
+      createdat: rec.created_at ?? '', updatedat: rec.updated_at ?? null,
+    })) as Ansprechpartner[];
+    return hydrateRecords(records, 'ansprechpartner');
+  }
+  static async countAnsprechpartner(filter?: string, signal?: AbortSignal): Promise<number> {
+    const data = await callApi('GET', `/apps/${APP_IDS.ANSPRECHPARTNER}/aggregate_records${recordQueryString({ filter })}${filter ? '&' : '?'}value=count()`, undefined, { signal, silent: true });
+    return parseAggregateCount(data);
+  }
+  static async getAnsprechpartnerEntry(id: string): Promise<Ansprechpartner | undefined> {
+    const data = await callApi('GET', `/apps/${APP_IDS.ANSPRECHPARTNER}/records/${id}`);
+    const record = { record_id: data.id, ...data, createdat: data.created_at ?? '', updatedat: data.updated_at ?? null } as Ansprechpartner;
+    return hydrateRecords([record], 'ansprechpartner')[0];
+  }
+  static async createAnsprechpartnerEntry(fields: CreateAnsprechpartner): Promise<MutationResult> {
+    const data = await callApi('POST', `/apps/${APP_IDS.ANSPRECHPARTNER}/records`, { fields: cleanFieldsForApi(fields as any, 'ansprechpartner') });
+    return { ...data, record_id: data.id };
+  }
+  static async updateAnsprechpartnerEntry(id: string, fields: Partial<CreateAnsprechpartner>): Promise<MutationResult> {
+    const data = await callApi('PATCH', `/apps/${APP_IDS.ANSPRECHPARTNER}/records/${id}`, { fields: cleanFieldsForApi(fields as any, 'ansprechpartner') });
+    return { ...data, record_id: data.id };
+  }
+  static async deleteAnsprechpartnerEntry(id: string) {
+    return callApi('DELETE', `/apps/${APP_IDS.ANSPRECHPARTNER}/records/${id}`);
   }
 
   // --- KUNDEN ---

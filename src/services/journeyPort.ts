@@ -19,6 +19,7 @@ type RawMutation = { record_id: string; fields?: Record<string, unknown>; create
 
 const listers: Record<EntityKey, () => Promise<RawRecord[]>> = {
   'berater/innen': () => LivingAppsService.getBeraterInnen() as Promise<RawRecord[]>,
+  'ansprechpartner': () => LivingAppsService.getAnsprechpartner() as Promise<RawRecord[]>,
   'kunden': () => LivingAppsService.getKunden() as Promise<RawRecord[]>,
   'leistungskatalog': () => LivingAppsService.getLeistungskatalog() as Promise<RawRecord[]>,
   'projekte': () => LivingAppsService.getProjekte() as Promise<RawRecord[]>,
@@ -30,6 +31,7 @@ const listers: Record<EntityKey, () => Promise<RawRecord[]>> = {
 /** The query/count half — the REST parameters the plain listers never send. */
 const queriers: Record<EntityKey, (q: RecordQuery) => Promise<RawRecord[]>> = {
   'berater/innen': q => LivingAppsService.queryBeraterInnen(q) as Promise<RawRecord[]>,
+  'ansprechpartner': q => LivingAppsService.queryAnsprechpartner(q) as Promise<RawRecord[]>,
   'kunden': q => LivingAppsService.queryKunden(q) as Promise<RawRecord[]>,
   'leistungskatalog': q => LivingAppsService.queryLeistungskatalog(q) as Promise<RawRecord[]>,
   'projekte': q => LivingAppsService.queryProjekte(q) as Promise<RawRecord[]>,
@@ -40,6 +42,7 @@ const queriers: Record<EntityKey, (q: RecordQuery) => Promise<RawRecord[]>> = {
 
 const counters: Record<EntityKey, (filter?: string, signal?: AbortSignal) => Promise<number>> = {
   'berater/innen': (filter, signal) => LivingAppsService.countBeraterInnen(filter, signal),
+  'ansprechpartner': (filter, signal) => LivingAppsService.countAnsprechpartner(filter, signal),
   'kunden': (filter, signal) => LivingAppsService.countKunden(filter, signal),
   'leistungskatalog': (filter, signal) => LivingAppsService.countLeistungskatalog(filter, signal),
   'projekte': (filter, signal) => LivingAppsService.countProjekte(filter, signal),
@@ -50,6 +53,7 @@ const counters: Record<EntityKey, (filter?: string, signal?: AbortSignal) => Pro
 
 const creators: Record<EntityKey, (fields: Record<string, unknown>) => Promise<RawMutation>> = {
   'berater/innen': fields => LivingAppsService.createBeraterInnenEntry(fields as never),
+  'ansprechpartner': fields => LivingAppsService.createAnsprechpartnerEntry(fields as never),
   'kunden': fields => LivingAppsService.createKundenEntry(fields as never),
   'leistungskatalog': fields => LivingAppsService.createLeistungskatalogEntry(fields as never),
   'projekte': fields => LivingAppsService.createProjekteEntry(fields as never),
@@ -60,6 +64,7 @@ const creators: Record<EntityKey, (fields: Record<string, unknown>) => Promise<R
 
 const updaters: Record<EntityKey, (id: string, fields: Record<string, unknown>) => Promise<RawMutation>> = {
   'berater/innen': (id, fields) => LivingAppsService.updateBeraterInnenEntry(id, fields as never),
+  'ansprechpartner': (id, fields) => LivingAppsService.updateAnsprechpartnerEntry(id, fields as never),
   'kunden': (id, fields) => LivingAppsService.updateKundenEntry(id, fields as never),
   'leistungskatalog': (id, fields) => LivingAppsService.updateLeistungskatalogEntry(id, fields as never),
   'projekte': (id, fields) => LivingAppsService.updateProjekteEntry(id, fields as never),

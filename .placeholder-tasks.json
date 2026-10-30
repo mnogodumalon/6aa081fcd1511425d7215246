@@ -183,16 +183,16 @@
             "required": true,
             "options": [
               {
-                "key": "aktiv",
-                "label": "Aktiv"
-              },
-              {
                 "key": "urlaub",
                 "label": "Urlaub"
               },
               {
                 "key": "elternzeit",
                 "label": "Elternzeit"
+              },
+              {
+                "key": "aktiv",
+                "label": "Aktiv"
               },
               {
                 "key": "unternehmen_verlassen",
@@ -281,6 +281,87 @@
                 "label": "Projektnummer (ganze Zahl)"
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "src/components/dialogs/AnsprechpartnerDialog.tsx",
+      "entity": "Ansprechpartner",
+      "entity_context": "inclou. ERP",
+      "fields": [
+        {
+          "key": "bemerkung",
+          "label": "Bemerkung",
+          "type": "string/textarea"
+        },
+        {
+          "key": "kunde",
+          "label": "Kunde",
+          "type": "applookup/select",
+          "target_entity": "Kunden"
+        },
+        {
+          "key": "vorname",
+          "label": "Vorname",
+          "type": "string/text"
+        },
+        {
+          "key": "nachname",
+          "label": "Nachname",
+          "type": "string/text"
+        },
+        {
+          "key": "email",
+          "label": "E-Mail",
+          "type": "string/email"
+        }
+      ],
+      "formEnhancements": {
+        "configPath": "src/config/form-enhancements/Ansprechpartner.ts",
+        "fields": [
+          {
+            "key": "bemerkung",
+            "label": "Bemerkung",
+            "type": "string/textarea",
+            "required": false
+          },
+          {
+            "key": "hauptansprechpartner",
+            "label": "Hauptansprechpartner",
+            "type": "bool",
+            "required": false
+          },
+          {
+            "key": "kunde",
+            "label": "Kunde",
+            "type": "applookup/select",
+            "required": true,
+            "target_entity": "Kunden"
+          },
+          {
+            "key": "vorname",
+            "label": "Vorname",
+            "type": "string/text",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "label": "Nachname",
+            "type": "string/text",
+            "required": true
+          },
+          {
+            "key": "email",
+            "label": "E-Mail",
+            "type": "string/email",
+            "required": false
+          },
+          {
+            "key": "telefon",
+            "label": "Telefon",
+            "type": "string/tel",
+            "required": false
           }
         ]
       }
@@ -403,6 +484,10 @@
             "required": true,
             "options": [
               {
+                "key": "einzelperson",
+                "label": "Einzelperson"
+              },
+              {
                 "key": "firma",
                 "label": "Firma"
               },
@@ -413,10 +498,6 @@
               {
                 "key": "sonstiges",
                 "label": "Sonstiges"
-              },
-              {
-                "key": "einzelperson",
-                "label": "Einzelperson"
               }
             ]
           },
@@ -760,14 +841,14 @@
           "label": "Projektart",
           "type": "lookup/select",
           "options": [
+            "IT-Beratung",
             "Entwicklung",
             "Schulung",
             "Konzeption",
             "Support",
             "Sonstiges",
             "Inklusionsbetriebe",
-            "Interimsgeschäftsführung",
-            "Projekte Inklusion"
+            "Interimsgeschäftsführung"
           ]
         },
         {
@@ -793,7 +874,8 @@
         {
           "key": "ansprechpartner_kunde",
           "label": "Ansprechpartner beim Kunden",
-          "type": "string/text"
+          "type": "applookup/select",
+          "target_entity": "Ansprechpartner"
         },
         {
           "key": "letzter_schritt",
@@ -845,6 +927,10 @@
             "required": true,
             "options": [
               {
+                "key": "it_beratung",
+                "label": "IT-Beratung"
+              },
+              {
                 "key": "entwicklung",
                 "label": "Entwicklung"
               },
@@ -871,10 +957,6 @@
               {
                 "key": "interimsgeschaeftsfuehrung",
                 "label": "Interimsgeschäftsführung"
-              },
-              {
-                "key": "projekte_inklusion",
-                "label": "Projekte Inklusion"
               }
             ]
           },
@@ -947,8 +1029,9 @@
           {
             "key": "ansprechpartner_kunde",
             "label": "Ansprechpartner beim Kunden",
-            "type": "string/text",
-            "required": false
+            "type": "applookup/select",
+            "required": false,
+            "target_entity": "Ansprechpartner"
           },
           {
             "key": "letzter_schritt",

@@ -5,8 +5,8 @@ import {
   RecordSection, RecordField, RecordRelation, RecordAttachments,
 } from '@/components/widgets/RecordView';
 import { t, appLabel, fieldLabel } from '@/i18n';
-import { MediaThumbnail } from '@/components/widgets/MediaViewer';
 import { usePermissions } from '@/lib/permissions';
+import { MediaThumbnail } from '@/components/widgets/MediaViewer';
 
 export interface AngeboteDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -72,7 +72,7 @@ export function AngeboteDetails({
         <RecordRelation
           label={fieldLabel('angebote', 'projekt')}
           name={projektTarget?.fields.projektkennung ?? '—'}
-          meta={[projektTarget?.fields.projektstart_jahr, projektTarget?.fields.ansprechpartner_kunde].filter(Boolean).join(' · ') || undefined}
+          meta={[projektTarget?.fields.projektstart_jahr].filter(Boolean).join(' · ') || undefined}
           onClick={projektTarget && onOpenProjekte ? () => onOpenProjekte!(projektTarget!) : undefined}
         />
         <RecordRelation

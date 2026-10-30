@@ -14,7 +14,7 @@ index.css is pre-generated with the shared design system. Do NOT edit it.
 src/config/ai-features.ts is editable — set AI_PHOTO_SCAN['Entity'] = true to enable photo scan in dialogs.
 NEVER use Bash cat/echo/heredoc for file operations — always use Read/Write/Edit tools.
 
-Generated 158 scaffold files:
+Generated 161 scaffold files:
   - src/App.tsx
   - src/i18n/index.ts
   - src/i18n/common.ts
@@ -53,6 +53,7 @@ Generated 158 scaffold files:
   - src/components/DatePicker.tsx
   - .placeholder-tasks.json
   - src/config/form-enhancements/types.ts
+  - src/config/form-enhancements/Ansprechpartner.ts
   - scripts/parse-formulas.mjs
   - scripts/apply-placeholders.mjs
   - src/config/intents.ts
@@ -158,6 +159,8 @@ Generated 158 scaffold files:
   - tsconfig.app.json
   - src/components/dialogs/BeraterInnenDialog.tsx
   - src/components/details/BeraterInnenDetails.tsx
+  - src/components/dialogs/AnsprechpartnerDialog.tsx
+  - src/components/details/AnsprechpartnerDetails.tsx
   - src/components/dialogs/KundenDialog.tsx
   - src/components/details/KundenDetails.tsx
   - src/components/dialogs/LeistungskatalogDialog.tsx
@@ -184,11 +187,15 @@ WRONG: `{ type: 'rechnung'; record: Rechnungen }` … `top.record.kundeName` (TS
 
 ## src/types/enriched.ts
 ```
-import type { Angebote, BeraterInnen, Kunden, Leistungskatalog, Projekte, Rechnungen, Zeiterfassung } from './app';
+import type { Angebote, Ansprechpartner, BeraterInnen, Kunden, Leistungskatalog, Projekte, Rechnungen, Zeiterfassung } from './app';
 
 export type EnrichedBeraterInnen = BeraterInnen & {
   leistungenName: string;
   projekteName: string;
+};
+
+export type EnrichedAnsprechpartner = Ansprechpartner & {
+  kundeName: string;
 };
 
 export type EnrichedKunden = Kunden & {
@@ -200,6 +207,7 @@ export type EnrichedLeistungskatalog = Leistungskatalog & {
 };
 
 export type EnrichedProjekte = Projekte & {
+  ansprechpartner_kundeName: string;
   kundeName: string;
   projektleitungName: string;
 };
@@ -231,6 +239,7 @@ export type EnrichedRechnungen = Rechnungen & {
 These are ALL the keys; the names are shown for orientation only:
 
   appLabel('berater/innen')     →  Berater/innen
+  appLabel('ansprechpartner')   →  Ansprechpartner
   appLabel('kunden')            →  Kunden
   appLabel('leistungskatalog')  →  Leistungskatalog
   appLabel('projekte')          →  Projekte
@@ -344,9 +353,10 @@ contracts; Read one only if the contract below is insufficient.
  * Overlay content per entity (the host renders these — you never compose
  * Details blocks yourself):
  *   berater/innen: nachname, vorname, titel, strasse, hausnummer, plz, ort, email_beruflich, …  ·  → leistungskatalog · → projekte · ← leistungskatalog (list + contextual + + choose existing) · ← projekte (list + contextual +) · ← angebote (list + contextual +) · ← zeiterfassung (list + contextual +) · ← rechnungen (list + contextual + + choose existing) · ← rechnungen (list + contextual +)
- *   kunden: kundenname, kundentyp, email, telefon, strasse, hausnummer, plz, ort, …  ·  → projekte · ← projekte (list + contextual +) · ← angebote (list + contextual +) · ← rechnungen (list + contextual +)
+ *   ansprechpartner: bemerkung, hauptansprechpartner, kunde, vorname, nachname, email, telefon  ·  → kunden · ← projekte (list + contextual +)
+ *   kunden: kundenname, kundentyp, email, telefon, strasse, hausnummer, plz, ort, …  ·  → projekte · ← ansprechpartner (list + contextual +) · ← projekte (list + contextual +) · ← angebote (list + contextual +) · ← rechnungen (list + contextual +)
  *   leistungskatalog: leistungsbezeichnung, leistungstyp, beschreibung, kostenvoranschlag, stundensatz_leistung, einheit, verfuegbarkeit, kuerzel, …  ·  → berater/innen · ← berater/innen (list + contextual + + choose existing) · ← zeiterfassung (list + contextual +)
- *   projekte: projektkennung, projektnummer, projektart, projektstart_jahr, projektstart_monat, status, ansprechpartner_kunde, letzter_schritt, …  ·  → kunden · → berater/innen · ← berater/innen (list + contextual + + choose existing) · ← kunden (list + contextual + + choose existing) · ← angebote (list + contextual +) · ← zeiterfassung (list + contextual +) · ← rechnungen (list + contextual +)
+ *   projekte: projektkennung, projektnummer, projektart, projektstart_jahr, projektstart_monat, status, ansprechpartner_kunde, letzter_schritt, …  ·  → ansprechpartner · → kunden · → berater/innen · ← berater/innen (list + contextual + + choose existing) · ← kunden (list + contextual + + choose existing) · ← angebote (list + contextual +) · ← zeiterfassung (list + contextual +) · ← rechnungen (list + contextual +)
  *   angebote: angebotsnummer, angebotsjahr, angebotstyp, angebotsdatum, gueltig_bis, zeitrahmen_anfang, zeitrahmen_ende, dauer, …  ·  → projekte · → kunden · → berater/innen
  *   zeiterfassung: datum, stunden, monat, jahr, taetigkeitsbeschreibung, verrechenbar, notizen, berater, …  ·  → berater/innen · → projekte · → leistungskatalog
  *   rechnungen: rechnungsnummer, rechnungsdatum, faelligkeitsdatum, rechnungsstatus, abrechnungsmonat, abrechnungsjahr, nettobetrag, mehrwertsteuer, …  ·  → kunden · → projekte · → berater/innen

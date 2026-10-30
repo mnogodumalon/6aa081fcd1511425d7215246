@@ -1,4 +1,4 @@
-import type { Kunden, Projekte, Angebote, Rechnungen } from '@/types/app';
+import type { Kunden, Projekte, Ansprechpartner, Angebote, Rechnungen } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId } from '@/services/livingAppsService';
 import {
@@ -15,6 +15,12 @@ export interface KundenDetailsProps {
   projekteList: Projekte[];
   /** Reserviert — Projekte ist hier nur über ein Mehrfach-Feld verknüpft (Text-Join, keine Einzel-Relation); Übergabe erlaubt, aber ohne Wirkung. */
   onOpenProjekte?: (record: Projekte) => void;
+  /** 1:N „Ansprechpartner" (kunde): VOLLE Liste — der Block filtert auf diesen Record. */
+  ansprechpartnerList: Ansprechpartner[];
+  /** Zeilen-Klick → overlay.push auf das Ansprechpartner-Detail (nie der Edit-Dialog). */
+  onOpenAnsprechpartner: (record: Ansprechpartner) => void;
+  /** Kontextuelles „+": öffnet den Ansprechpartner-Dialog mit diesem Record vorgesetzt. */
+  onAddAnsprechpartner?: () => void;
   /** 1:N „Projekte" (kunde): VOLLE Liste — der Block filtert auf diesen Record. */
   projekteKundeList: Projekte[];
   /** Zeilen-Klick → overlay.push auf das Projekte-Detail (nie der Edit-Dialog). */
@@ -38,6 +44,9 @@ export interface KundenDetailsProps {
 export function KundenDetails({
   record,
   projekteList,
+  ansprechpartnerList,
+  onOpenAnsprechpartner,
+  onAddAnsprechpartner,
   projekteKundeList,
   onOpenProjekteKunde,
   onAddProjekteKunde,
@@ -77,6 +86,15 @@ export function KundenDetails({
         <RecordField label={fieldLabel('kunden', 'notizen')} value={record.fields.notizen} format="longtext" className="md:col-span-2" />
         <RecordField label={fieldLabel('kunden', 'laufende_projekte')} value={Array.isArray(record.fields.laufende_projekte) ? record.fields.laufende_projekte.map((u: unknown) => projekteList.find(t => t.record_id === extractRecordId(u))?.fields.projektkennung ?? '—').join(', ') : null} format="text" />
       </RecordSection>
+
+      <SatelliteSection
+        title={appLabel('ansprechpartner')}
+        items={ansprechpartnerList.filter(r => extractRecordId(r.fields.kunde) === record.record_id)}
+        map={r => ({ name: r.fields.vorname ?? appLabel('ansprechpartner'), meta: undefined })}
+        onOpen={onOpenAnsprechpartner}
+        onAdd={onAddAnsprechpartner}
+        getKey={r => r.record_id}
+      />
 
       <SatelliteSection
         title={`${appLabel('projekte')} · ${fieldLabel('projekte', 'kunde')}`}

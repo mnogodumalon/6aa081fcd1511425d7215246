@@ -71,7 +71,7 @@ export default function FreigabenVerwaltenPage() {
 
   const beraterSearch = useRecordSearch(servicePort, 'berater/innen', {
     searchFields: ['nachname', 'vorname', 'email_beruflich'],
-    filter: "r.v_status == 'aktiv'",
+    filter: "r.v_status == 'aktiv'", /* i18n-exempt */
     where: r => fieldLookup(r, 'status')?.key === 'aktiv',
     toItem: r => ({
       id: r.id,

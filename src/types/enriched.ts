@@ -1,8 +1,12 @@
-import type { Angebote, BeraterInnen, Kunden, Leistungskatalog, Projekte, Rechnungen, Zeiterfassung } from './app';
+import type { Angebote, Ansprechpartner, BeraterInnen, Kunden, Leistungskatalog, Projekte, Rechnungen, Zeiterfassung } from './app';
 
 export type EnrichedBeraterInnen = BeraterInnen & {
   leistungenName: string;
   projekteName: string;
+};
+
+export type EnrichedAnsprechpartner = Ansprechpartner & {
+  kundeName: string;
 };
 
 export type EnrichedKunden = Kunden & {
@@ -14,6 +18,7 @@ export type EnrichedLeistungskatalog = Leistungskatalog & {
 };
 
 export type EnrichedProjekte = Projekte & {
+  ansprechpartner_kundeName: string;
   kundeName: string;
   projektleitungName: string;
 };

@@ -43,6 +43,7 @@ const HUBS = {
     "component": "KundenDetails",
     "file": "src/components/details/KundenDetails.tsx",
     "satellites": [
+      "ansprechpartner",
       "projekte",
       "angebote",
       "rechnungen"
