@@ -125,3 +125,5 @@ Wenn ein Angebot erstellt wurde muss es zur Freigabe zugewiesen werden. Die Pers
 In allen Modulen sollen Berater, die aus der Firma ausgeschieden sind, nicht mehr in der Auswahlliste angezeigt werden.
 
 Ich möchte ein Modul, wo ich pro Kunde Ansprechpartner anlegen kann. Dier Zahl soll dabei nicht begrenzt sein, sprich, wenn ich nur 2 habe oder 10 ist kein Unterschied. Pro Ansprechpartner will ich Email, Telefon, und ein Textfeld. Ich will den Hauptansprechpartner markieren können, der dann als Ansprechpartner beim Kunden angezeigt wird.
+
+Bitte folgende Kundentypen beim Modul Kunden ergänzen: Kirche, Diakonie, Caritas, Inklusionsbetrieb.

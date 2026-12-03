@@ -16,7 +16,7 @@
  *  ✓ useState<AngeboteDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Angebote, Projekte, Kunden, BeraterInnen, LookupValue } from '@/types/app';
+import type { Angebote, Projekte, Kunden, BeraterInnen, LookupValue, CreateAngebote } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, uploadFile, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -27,10 +27,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Angebote';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
 import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -172,6 +173,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateAngebote> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['angebotsnummer', 'angebotsjahr', 'angebotstyp', 'angebotsdatum', 'angebotsstatus'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -230,7 +232,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Angebote['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Angebote['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -416,14 +418,18 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues
-    ? t('edit_entity', { entity: appLabel('angebote') })
-    : t('new_entity', { entity: appLabel('angebote') });
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('angebote') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('angebote') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('angebote', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'angebotsnummer': (
       <div key="angebotsnummer" className="space-y-1.5">
-        <Label htmlFor="angebotsnummer">{fieldLabel('angebote', 'angebotsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="angebotsnummer">{labelFor('angebotsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="angebotsnummer"
           placeholder=""
@@ -438,7 +444,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'angebotsjahr': (
       <div key="angebotsjahr" className="space-y-1.5">
-        <Label htmlFor="angebotsjahr">{fieldLabel('angebote', 'angebotsjahr')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="angebotsjahr">{labelFor('angebotsjahr')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="angebotsjahr"
           placeholder=""
@@ -453,7 +459,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'angebotstyp': (
       <div key="angebotstyp" className="space-y-1.5">
-        <Label htmlFor="angebotstyp">{fieldLabel('angebote', 'angebotstyp')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="angebotstyp">{labelFor('angebotstyp')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -528,7 +534,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'angebotsdatum': (
       <div key="angebotsdatum" className="space-y-1.5">
-        <Label htmlFor="angebotsdatum">{fieldLabel('angebote', 'angebotsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="angebotsdatum">{labelFor('angebotsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="angebotsdatum"
           placeholder=""
@@ -544,7 +550,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'gueltig_bis': (
       <div key="gueltig_bis" className="space-y-1.5">
-        <Label htmlFor="gueltig_bis">{fieldLabel('angebote', 'gueltig_bis')}</Label>
+        <Label htmlFor="gueltig_bis">{labelFor('gueltig_bis')}</Label>
         <DatePicker
           id="gueltig_bis"
           placeholder=""
@@ -556,7 +562,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'zeitrahmen_anfang': (
       <div key="zeitrahmen_anfang" className="space-y-1.5">
-        <Label htmlFor="zeitrahmen_anfang">{fieldLabel('angebote', 'zeitrahmen_anfang')}</Label>
+        <Label htmlFor="zeitrahmen_anfang">{labelFor('zeitrahmen_anfang')}</Label>
         <DatePicker
           id="zeitrahmen_anfang"
           placeholder=""
@@ -568,7 +574,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'zeitrahmen_ende': (
       <div key="zeitrahmen_ende" className="space-y-1.5">
-        <Label htmlFor="zeitrahmen_ende">{fieldLabel('angebote', 'zeitrahmen_ende')}</Label>
+        <Label htmlFor="zeitrahmen_ende">{labelFor('zeitrahmen_ende')}</Label>
         <DatePicker
           id="zeitrahmen_ende"
           placeholder=""
@@ -580,7 +586,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'dauer': (
       <div key="dauer" className="space-y-1.5">
-        <Label htmlFor="dauer">{fieldLabel('angebote', 'dauer')}</Label>
+        <Label htmlFor="dauer">{labelFor('dauer')}</Label>
         <Input
           id="dauer"
           placeholder=""
@@ -591,7 +597,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'kostentyp': (
       <div key="kostentyp" className="space-y-1.5">
-        <Label htmlFor="kostentyp">{fieldLabel('angebote', 'kostentyp')}</Label>
+        <Label htmlFor="kostentyp">{labelFor('kostentyp')}</Label>
         <Select
           value={lookupKey(fields.kostentyp) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, kostentyp: v === 'none' ? undefined : v as any }))}
@@ -611,7 +617,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'kostenbetrag': (
       <div key="kostenbetrag" className="space-y-1.5">
-        <Label htmlFor="kostenbetrag">{fieldLabel('angebote', 'kostenbetrag')}</Label>
+        <Label htmlFor="kostenbetrag">{labelFor('kostenbetrag')}</Label>
         <Input
           id="kostenbetrag"
           type="number"
@@ -626,7 +632,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'kosten_beschreibung': (
       <div key="kosten_beschreibung" className="space-y-1.5">
-        <Label htmlFor="kosten_beschreibung">{fieldLabel('angebote', 'kosten_beschreibung')}</Label>
+        <Label htmlFor="kosten_beschreibung">{labelFor('kosten_beschreibung')}</Label>
         <Textarea
           id="kosten_beschreibung"
           placeholder=""
@@ -638,7 +644,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'angebotsbeschreibung': (
       <div key="angebotsbeschreibung" className="space-y-1.5">
-        <Label htmlFor="angebotsbeschreibung">{fieldLabel('angebote', 'angebotsbeschreibung')}</Label>
+        <Label htmlFor="angebotsbeschreibung">{labelFor('angebotsbeschreibung')}</Label>
         <Textarea
           id="angebotsbeschreibung"
           placeholder=""
@@ -650,7 +656,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'leistungspositionen': (
       <div key="leistungspositionen" className="space-y-1.5">
-        <Label htmlFor="leistungspositionen">{fieldLabel('angebote', 'leistungspositionen')}</Label>
+        <Label htmlFor="leistungspositionen">{labelFor('leistungspositionen')}</Label>
         <Textarea
           id="leistungspositionen"
           placeholder=""
@@ -662,7 +668,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'anmerkungen': (
       <div key="anmerkungen" className="space-y-1.5">
-        <Label htmlFor="anmerkungen">{fieldLabel('angebote', 'anmerkungen')}</Label>
+        <Label htmlFor="anmerkungen">{labelFor('anmerkungen')}</Label>
         <Textarea
           id="anmerkungen"
           placeholder=""
@@ -674,7 +680,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'vorlage_datei': (
       <div key="vorlage_datei" className="space-y-1.5">
-        <Label htmlFor="vorlage_datei">{fieldLabel('angebote', 'vorlage_datei')}</Label>
+        <Label htmlFor="vorlage_datei">{labelFor('vorlage_datei')}</Label>
         {fields.vorlage_datei ? (
           <div className="flex items-center gap-3 rounded-lg border p-2">
             <div className="relative h-14 w-14 shrink-0 rounded-md bg-muted overflow-hidden">
@@ -744,7 +750,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'angebotsstatus': (
       <div key="angebotsstatus" className="space-y-1.5">
-        <Label htmlFor="angebotsstatus">{fieldLabel('angebote', 'angebotsstatus')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="angebotsstatus">{labelFor('angebotsstatus')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -819,13 +825,13 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projekt': (
       <div key="projekt" className="space-y-1.5">
-        <Label htmlFor="projekt">{fieldLabel('angebote', 'projekt')}</Label>
+        <Label htmlFor="projekt">{labelFor('projekt')}</Label>
         <Combobox
           id="projekt"
           placeholder=""
-          items={projekteListAll.map(r => ({
+          items={((pid) => (pid ? projekteListAll.filter(r => extractRecordId(r.fields.kunde) === pid) : projekteListAll))(extractRecordId(fields.kunde)).map(r => ({
             id: r.record_id,
-            label: String(r.fields.projektkennung ?? r.record_id),
+            label: displayNameOf('projekte', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.projekt)}
           onChange={id => setFields(f => ({ ...f, projekt: id ? createRecordUrl(APP_IDS.PROJEKTE, id) : undefined }))}
@@ -836,13 +842,13 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'kunde': (
       <div key="kunde" className="space-y-1.5">
-        <Label htmlFor="kunde">{fieldLabel('angebote', 'kunde')}</Label>
+        <Label htmlFor="kunde">{labelFor('kunde')}</Label>
         <Combobox
           id="kunde"
           placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.kundenname ?? r.record_id),
+            label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.kunde)}
           onChange={id => setFields(f => ({ ...f, kunde: id ? createRecordUrl(APP_IDS.KUNDEN, id) : undefined }))}
@@ -853,13 +859,13 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'freigabe_zustaendig': (
       <div key="freigabe_zustaendig" className="space-y-1.5">
-        <Label htmlFor="freigabe_zustaendig">{fieldLabel('angebote', 'freigabe_zustaendig')}</Label>
+        <Label htmlFor="freigabe_zustaendig">{labelFor('freigabe_zustaendig')}</Label>
         <Combobox
           id="freigabe_zustaendig"
           placeholder=""
           items={beraterInnenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.nachname ?? r.record_id),
+            label: displayNameOf('berater/innen', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.freigabe_zustaendig)}
           onChange={id => setFields(f => ({ ...f, freigabe_zustaendig: id ? createRecordUrl(APP_IDS.BERATERINNEN, id) : undefined }))}
@@ -870,7 +876,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'freigabestatus': (
       <div key="freigabestatus" className="space-y-1.5">
-        <Label htmlFor="freigabestatus">{fieldLabel('angebote', 'freigabestatus')}</Label>
+        <Label htmlFor="freigabestatus">{labelFor('freigabestatus')}</Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -929,7 +935,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'freigabedatum': (
       <div key="freigabedatum" className="space-y-1.5">
-        <Label htmlFor="freigabedatum">{fieldLabel('angebote', 'freigabedatum')}</Label>
+        <Label htmlFor="freigabedatum">{labelFor('freigabedatum')}</Label>
         <DatePicker
           id="freigabedatum"
           placeholder=""
@@ -941,7 +947,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'freigabekommentar': (
       <div key="freigabekommentar" className="space-y-1.5">
-        <Label htmlFor="freigabekommentar">{fieldLabel('angebote', 'freigabekommentar')}</Label>
+        <Label htmlFor="freigabekommentar">{labelFor('freigabekommentar')}</Label>
         <Textarea
           id="freigabekommentar"
           placeholder=""
@@ -952,7 +958,15 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['angebotsnummer', 'angebotsjahr', 'angebotstyp', 'angebotsdatum', 'angebotsstatus'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -1093,7 +1107,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-green-500/40 bg-green-50/50'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -1112,11 +1126,11 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-green-600" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">{t('scan_success')}</p>
+                    <p className="text-sm font-medium text-green-700">{t('scan_success')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
@@ -1233,7 +1247,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
                 if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
                   return (
                     <div key={k} className="space-y-1.5 min-w-0">
-                      <Label>{fieldLabel('angebote', k)}</Label>
+                      <Label>{labelFor(k)}</Label>
                       <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
                     </div>
                   );
@@ -1409,7 +1423,7 @@ export function AngeboteDialog({ open, onClose, onSubmit, defaultValues, recordI
           setCreateBeraterInnenOpen(false);
         }}
         defaultValues={createBeraterInnenInitial
-          ? ({ nachname: createBeraterInnenInitial } as any)
+          ? ({ titel: createBeraterInnenInitial } as any)
           : undefined}
         leistungskatalogList={[]}
         projekteList={projekteList}

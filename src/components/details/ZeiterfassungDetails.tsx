@@ -6,6 +6,7 @@ import {
 } from '@/components/widgets/RecordView';
 import { t, appLabel, fieldLabel } from '@/i18n';
 import { usePermissions } from '@/lib/permissions';
+import { displayNameOf } from '@/lib/journey/rules';
 
 export interface ZeiterfassungDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -54,19 +55,19 @@ export function ZeiterfassungDetails({
       <RecordSection title={t('relations')} cols={2}>
         <RecordRelation
           label={fieldLabel('zeiterfassung', 'berater')}
-          name={beraterTarget?.fields.nachname ?? '—'}
+          name={beraterTarget ? (displayNameOf('berater/innen', beraterTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[beraterTarget?.fields.email_beruflich, beraterTarget?.fields.email_privat].filter(Boolean).join(' · ') || undefined}
           onClick={beraterTarget && onOpenBeraterInnen ? () => onOpenBeraterInnen!(beraterTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('zeiterfassung', 'projekt')}
-          name={projektTarget?.fields.projektkennung ?? '—'}
+          name={projektTarget ? (displayNameOf('projekte', projektTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[projektTarget?.fields.projektstart_jahr].filter(Boolean).join(' · ') || undefined}
           onClick={projektTarget && onOpenProjekte ? () => onOpenProjekte!(projektTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('zeiterfassung', 'leistung')}
-          name={leistungTarget?.fields.leistungsbezeichnung ?? '—'}
+          name={leistungTarget ? (displayNameOf('leistungskatalog', leistungTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[leistungTarget?.fields.kuerzel].filter(Boolean).join(' · ') || undefined}
           onClick={leistungTarget && onOpenLeistungskatalog ? () => onOpenLeistungskatalog!(leistungTarget!) : undefined}
         />

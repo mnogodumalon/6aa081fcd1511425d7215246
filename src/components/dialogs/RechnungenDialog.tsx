@@ -16,7 +16,7 @@
  *  ✓ useState<RechnungenDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Rechnungen, Kunden, Projekte, BeraterInnen, LookupValue } from '@/types/app';
+import type { Rechnungen, Kunden, Projekte, BeraterInnen, LookupValue, CreateRechnungen } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, extractRecordIds, uploadFile, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -27,10 +27,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Rechnungen';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
 import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -171,6 +172,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateRechnungen> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['rechnungsnummer', 'rechnungsdatum', 'rechnungsstatus', 'gesamtbetrag', 'kunde', 'projekt'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -230,7 +232,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Rechnungen['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Rechnungen['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -425,14 +427,18 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues
-    ? t('edit_entity', { entity: appLabel('rechnungen') })
-    : t('new_entity', { entity: appLabel('rechnungen') });
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('rechnungen') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('rechnungen') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('rechnungen', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'rechnungsnummer': (
       <div key="rechnungsnummer" className="space-y-1.5">
-        <Label htmlFor="rechnungsnummer">{fieldLabel('rechnungen', 'rechnungsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="rechnungsnummer">{labelFor('rechnungsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="rechnungsnummer"
           placeholder=""
@@ -447,7 +453,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'rechnungsdatum': (
       <div key="rechnungsdatum" className="space-y-1.5">
-        <Label htmlFor="rechnungsdatum">{fieldLabel('rechnungen', 'rechnungsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="rechnungsdatum">{labelFor('rechnungsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="rechnungsdatum"
           placeholder=""
@@ -463,7 +469,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'faelligkeitsdatum': (
       <div key="faelligkeitsdatum" className="space-y-1.5">
-        <Label htmlFor="faelligkeitsdatum">{fieldLabel('rechnungen', 'faelligkeitsdatum')}</Label>
+        <Label htmlFor="faelligkeitsdatum">{labelFor('faelligkeitsdatum')}</Label>
         <DatePicker
           id="faelligkeitsdatum"
           placeholder=""
@@ -475,7 +481,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'rechnungsstatus': (
       <div key="rechnungsstatus" className="space-y-1.5">
-        <Label htmlFor="rechnungsstatus">{fieldLabel('rechnungen', 'rechnungsstatus')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="rechnungsstatus">{labelFor('rechnungsstatus')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -537,7 +543,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'abrechnungsmonat': (
       <div key="abrechnungsmonat" className="space-y-1.5">
-        <Label htmlFor="abrechnungsmonat">{fieldLabel('rechnungen', 'abrechnungsmonat')}</Label>
+        <Label htmlFor="abrechnungsmonat">{labelFor('abrechnungsmonat')}</Label>
         <Select
           value={lookupKey(fields.abrechnungsmonat) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, abrechnungsmonat: v === 'none' ? undefined : v as any }))}
@@ -563,7 +569,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'abrechnungsjahr': (
       <div key="abrechnungsjahr" className="space-y-1.5">
-        <Label htmlFor="abrechnungsjahr">{fieldLabel('rechnungen', 'abrechnungsjahr')}</Label>
+        <Label htmlFor="abrechnungsjahr">{labelFor('abrechnungsjahr')}</Label>
         <Input
           id="abrechnungsjahr"
           placeholder=""
@@ -574,7 +580,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'nettobetrag': (
       <div key="nettobetrag" className="space-y-1.5">
-        <Label htmlFor="nettobetrag">{fieldLabel('rechnungen', 'nettobetrag')}</Label>
+        <Label htmlFor="nettobetrag">{labelFor('nettobetrag')}</Label>
         <Input
           id="nettobetrag"
           type="number"
@@ -589,7 +595,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'mehrwertsteuer': (
       <div key="mehrwertsteuer" className="space-y-1.5">
-        <Label htmlFor="mehrwertsteuer">{fieldLabel('rechnungen', 'mehrwertsteuer')}</Label>
+        <Label htmlFor="mehrwertsteuer">{labelFor('mehrwertsteuer')}</Label>
         <Input
           id="mehrwertsteuer"
           type="number"
@@ -604,7 +610,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'gesamtbetrag': (
       <div key="gesamtbetrag" className="space-y-1.5">
-        <Label htmlFor="gesamtbetrag">{fieldLabel('rechnungen', 'gesamtbetrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="gesamtbetrag">{labelFor('gesamtbetrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="gesamtbetrag"
           type="number"
@@ -622,7 +628,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'zahlungseingang': (
       <div key="zahlungseingang" className="space-y-1.5">
-        <Label htmlFor="zahlungseingang">{fieldLabel('rechnungen', 'zahlungseingang')}</Label>
+        <Label htmlFor="zahlungseingang">{labelFor('zahlungseingang')}</Label>
         <DatePicker
           id="zahlungseingang"
           placeholder=""
@@ -634,7 +640,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'leistungspositionen': (
       <div key="leistungspositionen" className="space-y-1.5">
-        <Label htmlFor="leistungspositionen">{fieldLabel('rechnungen', 'leistungspositionen')}</Label>
+        <Label htmlFor="leistungspositionen">{labelFor('leistungspositionen')}</Label>
         <Textarea
           id="leistungspositionen"
           placeholder=""
@@ -646,7 +652,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'notizen': (
       <div key="notizen" className="space-y-1.5">
-        <Label htmlFor="notizen">{fieldLabel('rechnungen', 'notizen')}</Label>
+        <Label htmlFor="notizen">{labelFor('notizen')}</Label>
         <Textarea
           id="notizen"
           placeholder=""
@@ -658,7 +664,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'rechnungsdatei': (
       <div key="rechnungsdatei" className="space-y-1.5">
-        <Label htmlFor="rechnungsdatei">{fieldLabel('rechnungen', 'rechnungsdatei')}</Label>
+        <Label htmlFor="rechnungsdatei">{labelFor('rechnungsdatei')}</Label>
         {fields.rechnungsdatei ? (
           <div className="flex items-center gap-3 rounded-lg border p-2">
             <div className="relative h-14 w-14 shrink-0 rounded-md bg-muted overflow-hidden">
@@ -728,13 +734,13 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'kunde': (
       <div key="kunde" className="space-y-1.5">
-        <Label htmlFor="kunde">{fieldLabel('rechnungen', 'kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
           placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.kundenname ?? r.record_id),
+            label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.kunde)}
           onChange={id => setFields(f => ({ ...f, kunde: id ? createRecordUrl(APP_IDS.KUNDEN, id) : undefined }))}
@@ -748,13 +754,13 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'projekt': (
       <div key="projekt" className="space-y-1.5">
-        <Label htmlFor="projekt">{fieldLabel('rechnungen', 'projekt')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="projekt">{labelFor('projekt')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="projekt"
           placeholder=""
-          items={projekteListAll.map(r => ({
+          items={((pid) => (pid ? projekteListAll.filter(r => extractRecordId(r.fields.kunde) === pid) : projekteListAll))(extractRecordId(fields.kunde)).map(r => ({
             id: r.record_id,
-            label: String(r.fields.projektkennung ?? r.record_id),
+            label: displayNameOf('projekte', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.projekt)}
           onChange={id => setFields(f => ({ ...f, projekt: id ? createRecordUrl(APP_IDS.PROJEKTE, id) : undefined }))}
@@ -768,13 +774,13 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'berater': (
       <div key="berater" className="space-y-1.5">
-        <Label htmlFor="berater">{fieldLabel('rechnungen', 'berater')}</Label>
+        <Label htmlFor="berater">{labelFor('berater')}</Label>
         <MultiCombobox
           id="berater"
           placeholder=""
           items={beraterInnenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.nachname ?? r.record_id),
+            label: displayNameOf('berater/innen', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           values={extractRecordIds(fields.berater)}
           onChange={ids => setFields(f => ({ ...f, berater: ids.length ? ids.map(id => createRecordUrl(APP_IDS.BERATERINNEN, id)) as any : undefined }))}
@@ -785,13 +791,13 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'freigabe_zustaendig': (
       <div key="freigabe_zustaendig" className="space-y-1.5">
-        <Label htmlFor="freigabe_zustaendig">{fieldLabel('rechnungen', 'freigabe_zustaendig')}</Label>
+        <Label htmlFor="freigabe_zustaendig">{labelFor('freigabe_zustaendig')}</Label>
         <Combobox
           id="freigabe_zustaendig"
           placeholder=""
           items={beraterInnenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.nachname ?? r.record_id),
+            label: displayNameOf('berater/innen', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.freigabe_zustaendig)}
           onChange={id => setFields(f => ({ ...f, freigabe_zustaendig: id ? createRecordUrl(APP_IDS.BERATERINNEN, id) : undefined }))}
@@ -802,7 +808,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'freigabestatus': (
       <div key="freigabestatus" className="space-y-1.5">
-        <Label htmlFor="freigabestatus">{fieldLabel('rechnungen', 'freigabestatus')}</Label>
+        <Label htmlFor="freigabestatus">{labelFor('freigabestatus')}</Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -861,7 +867,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'freigabedatum': (
       <div key="freigabedatum" className="space-y-1.5">
-        <Label htmlFor="freigabedatum">{fieldLabel('rechnungen', 'freigabedatum')}</Label>
+        <Label htmlFor="freigabedatum">{labelFor('freigabedatum')}</Label>
         <DatePicker
           id="freigabedatum"
           placeholder=""
@@ -873,7 +879,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
     ),
     'freigabekommentar': (
       <div key="freigabekommentar" className="space-y-1.5">
-        <Label htmlFor="freigabekommentar">{fieldLabel('rechnungen', 'freigabekommentar')}</Label>
+        <Label htmlFor="freigabekommentar">{labelFor('freigabekommentar')}</Label>
         <Textarea
           id="freigabekommentar"
           placeholder=""
@@ -884,7 +890,15 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['rechnungsnummer', 'rechnungsdatum', 'rechnungsstatus', 'gesamtbetrag', 'kunde', 'projekt'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -1025,7 +1039,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-green-500/40 bg-green-50/50'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -1044,11 +1058,11 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-green-600" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">{t('scan_success')}</p>
+                    <p className="text-sm font-medium text-green-700">{t('scan_success')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
@@ -1165,7 +1179,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
                 if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
                   return (
                     <div key={k} className="space-y-1.5 min-w-0">
-                      <Label>{fieldLabel('rechnungen', k)}</Label>
+                      <Label>{labelFor(k)}</Label>
                       <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
                     </div>
                   );
@@ -1341,7 +1355,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
           setCreateBeraterInnenOpen(false);
         }}
         defaultValues={createBeraterInnenInitial
-          ? ({ nachname: createBeraterInnenInitial } as any)
+          ? ({ titel: createBeraterInnenInitial } as any)
           : undefined}
         leistungskatalogList={[]}
         projekteList={projekteList}

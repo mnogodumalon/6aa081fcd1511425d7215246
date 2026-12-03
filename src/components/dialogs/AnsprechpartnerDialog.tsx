@@ -14,7 +14,7 @@
  *  ✓ useState<AnsprechpartnerDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Ansprechpartner, Kunden } from '@/types/app';
+import type { Ansprechpartner, Kunden, CreateAnsprechpartner } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -25,10 +25,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Ansprechpartner';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
 import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import { Combobox } from '@/components/Combobox';
@@ -108,6 +109,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateAnsprechpartner> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['kunde', 'vorname', 'nachname'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -164,7 +166,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Ansprechpartner['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Ansprechpartner['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -328,14 +330,18 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues
-    ? t('edit_entity', { entity: appLabel('ansprechpartner') })
-    : t('new_entity', { entity: appLabel('ansprechpartner') });
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('ansprechpartner') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('ansprechpartner') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('ansprechpartner', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'bemerkung': (
       <div key="bemerkung" className="space-y-1.5">
-        <Label htmlFor="bemerkung">{fieldLabel('ansprechpartner', 'bemerkung')}</Label>
+        <Label htmlFor="bemerkung">{labelFor('bemerkung')}</Label>
         <Textarea
           id="bemerkung"
           placeholder=""
@@ -347,26 +353,26 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
     ),
     'hauptansprechpartner': (
       <div key="hauptansprechpartner" className="space-y-1.5">
-        <Label htmlFor="hauptansprechpartner">{fieldLabel('ansprechpartner', 'hauptansprechpartner')}</Label>
+        <Label htmlFor="hauptansprechpartner">{labelFor('hauptansprechpartner')}</Label>
         <div className="flex items-center gap-2 pt-1">
           <Checkbox
             id="hauptansprechpartner"
             checked={!!fields.hauptansprechpartner}
             onCheckedChange={(v) => setFields(f => ({ ...f, hauptansprechpartner: !!v }))}
           />
-          <Label htmlFor="hauptansprechpartner" className="font-normal">{fieldLabel('ansprechpartner', 'hauptansprechpartner')}</Label>
+          <Label htmlFor="hauptansprechpartner" className="font-normal">{labelFor('hauptansprechpartner')}</Label>
         </div>
       </div>
     ),
     'kunde': (
       <div key="kunde" className="space-y-1.5">
-        <Label htmlFor="kunde">{fieldLabel('ansprechpartner', 'kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
           placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.kundenname ?? r.record_id),
+            label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.kunde)}
           onChange={id => setFields(f => ({ ...f, kunde: id ? createRecordUrl(APP_IDS.KUNDEN, id) : undefined }))}
@@ -380,7 +386,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
     ),
     'vorname': (
       <div key="vorname" className="space-y-1.5">
-        <Label htmlFor="vorname">{fieldLabel('ansprechpartner', 'vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="vorname">{labelFor('vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="vorname"
           placeholder=""
@@ -395,7 +401,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
     ),
     'nachname': (
       <div key="nachname" className="space-y-1.5">
-        <Label htmlFor="nachname">{fieldLabel('ansprechpartner', 'nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="nachname">{labelFor('nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="nachname"
           placeholder=""
@@ -410,7 +416,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
     ),
     'email': (
       <div key="email" className="space-y-1.5">
-        <Label htmlFor="email">{fieldLabel('ansprechpartner', 'email')}</Label>
+        <Label htmlFor="email">{labelFor('email')}</Label>
         <Input
           id="email"
           type="email"
@@ -423,7 +429,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
     ),
     'telefon': (
       <div key="telefon" className="space-y-1.5">
-        <Label htmlFor="telefon">{fieldLabel('ansprechpartner', 'telefon')}</Label>
+        <Label htmlFor="telefon">{labelFor('telefon')}</Label>
         <Input
           id="telefon"
           type="tel"
@@ -435,7 +441,15 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['kunde', 'vorname', 'nachname'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -576,7 +590,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-green-500/40 bg-green-50/50'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -595,11 +609,11 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-green-600" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">{t('scan_success')}</p>
+                    <p className="text-sm font-medium text-green-700">{t('scan_success')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
@@ -716,7 +730,7 @@ export function AnsprechpartnerDialog({ open, onClose, onSubmit, defaultValues, 
                 if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
                   return (
                     <div key={k} className="space-y-1.5 min-w-0">
-                      <Label>{fieldLabel('ansprechpartner', k)}</Label>
+                      <Label>{labelFor(k)}</Label>
                       <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
                     </div>
                   );

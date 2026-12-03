@@ -5,8 +5,9 @@ import {
   RecordSection, RecordField, RecordRelation, RecordAttachments,
 } from '@/components/widgets/RecordView';
 import { t, appLabel, fieldLabel } from '@/i18n';
-import { usePermissions } from '@/lib/permissions';
 import { MediaThumbnail } from '@/components/widgets/MediaViewer';
+import { usePermissions } from '@/lib/permissions';
+import { displayNameOf } from '@/lib/journey/rules';
 
 export interface AngeboteDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -71,19 +72,19 @@ export function AngeboteDetails({
       <RecordSection title={t('relations')} cols={2}>
         <RecordRelation
           label={fieldLabel('angebote', 'projekt')}
-          name={projektTarget?.fields.projektkennung ?? '—'}
+          name={projektTarget ? (displayNameOf('projekte', projektTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[projektTarget?.fields.projektstart_jahr].filter(Boolean).join(' · ') || undefined}
           onClick={projektTarget && onOpenProjekte ? () => onOpenProjekte!(projektTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('angebote', 'kunde')}
-          name={kundeTarget?.fields.kundenname ?? '—'}
+          name={kundeTarget ? (displayNameOf('kunden', kundeTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[kundeTarget?.fields.email, kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
           onClick={kundeTarget && onOpenKunden ? () => onOpenKunden!(kundeTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('angebote', 'freigabe_zustaendig')}
-          name={freigabe_zustaendigTarget?.fields.nachname ?? '—'}
+          name={freigabe_zustaendigTarget ? (displayNameOf('berater/innen', freigabe_zustaendigTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[freigabe_zustaendigTarget?.fields.email_beruflich, freigabe_zustaendigTarget?.fields.email_privat].filter(Boolean).join(' · ') || undefined}
           onClick={freigabe_zustaendigTarget && onOpenBeraterInnen ? () => onOpenBeraterInnen!(freigabe_zustaendigTarget!) : undefined}
         />

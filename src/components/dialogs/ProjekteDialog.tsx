@@ -16,7 +16,7 @@
  *  ✓ useState<ProjekteDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Projekte, Ansprechpartner, Kunden, BeraterInnen, LookupValue } from '@/types/app';
+import type { Projekte, Ansprechpartner, Kunden, BeraterInnen, LookupValue, CreateProjekte } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -27,10 +27,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Projekte';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
 import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -170,6 +171,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateProjekte> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['projektkennung', 'projektnummer', 'projektart', 'projektstart_jahr', 'status', 'kunde'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -228,7 +230,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Projekte['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Projekte['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -404,14 +406,18 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues
-    ? t('edit_entity', { entity: appLabel('projekte') })
-    : t('new_entity', { entity: appLabel('projekte') });
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('projekte') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('projekte') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('projekte', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'projektkennung': (
       <div key="projektkennung" className="space-y-1.5">
-        <Label htmlFor="projektkennung">{fieldLabel('projekte', 'projektkennung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="projektkennung">{labelFor('projektkennung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="projektkennung"
           placeholder=""
@@ -426,7 +432,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projektnummer': (
       <div key="projektnummer" className="space-y-1.5">
-        <Label htmlFor="projektnummer">{fieldLabel('projekte', 'projektnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="projektnummer">{labelFor('projektnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="projektnummer"
           type="number"
@@ -444,7 +450,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projektart': (
       <div key="projektart" className="space-y-1.5">
-        <Label htmlFor="projektart">{fieldLabel('projekte', 'projektart')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="projektart">{labelFor('projektart')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Select
           value={lookupKey(fields.projektart) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, projektart: v === 'none' ? undefined : v as any }))}
@@ -477,7 +483,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projektstart_jahr': (
       <div key="projektstart_jahr" className="space-y-1.5">
-        <Label htmlFor="projektstart_jahr">{fieldLabel('projekte', 'projektstart_jahr')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="projektstart_jahr">{labelFor('projektstart_jahr')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="projektstart_jahr"
           placeholder=""
@@ -492,7 +498,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projektstart_monat': (
       <div key="projektstart_monat" className="space-y-1.5">
-        <Label htmlFor="projektstart_monat">{fieldLabel('projekte', 'projektstart_monat')}</Label>
+        <Label htmlFor="projektstart_monat">{labelFor('projektstart_monat')}</Label>
         <Select
           value={lookupKey(fields.projektstart_monat) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, projektstart_monat: v === 'none' ? undefined : v as any }))}
@@ -518,7 +524,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'status': (
       <div key="status" className="space-y-1.5">
-        <Label htmlFor="status">{fieldLabel('projekte', 'status')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="status">{labelFor('status')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -567,13 +573,13 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'ansprechpartner_kunde': (
       <div key="ansprechpartner_kunde" className="space-y-1.5">
-        <Label htmlFor="ansprechpartner_kunde">{fieldLabel('projekte', 'ansprechpartner_kunde')}</Label>
+        <Label htmlFor="ansprechpartner_kunde">{labelFor('ansprechpartner_kunde')}</Label>
         <Combobox
           id="ansprechpartner_kunde"
           placeholder=""
-          items={ansprechpartnerListAll.map(r => ({
+          items={((pid) => (pid ? ansprechpartnerListAll.filter(r => extractRecordId(r.fields.kunde) === pid) : ansprechpartnerListAll))(extractRecordId(fields.kunde)).map(r => ({
             id: r.record_id,
-            label: String(r.fields.vorname ?? r.record_id),
+            label: displayNameOf('ansprechpartner', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.ansprechpartner_kunde)}
           onChange={id => setFields(f => ({ ...f, ansprechpartner_kunde: id ? createRecordUrl(APP_IDS.ANSPRECHPARTNER, id) : undefined }))}
@@ -584,7 +590,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'letzter_schritt': (
       <div key="letzter_schritt" className="space-y-1.5">
-        <Label htmlFor="letzter_schritt">{fieldLabel('projekte', 'letzter_schritt')}</Label>
+        <Label htmlFor="letzter_schritt">{labelFor('letzter_schritt')}</Label>
         <Textarea
           id="letzter_schritt"
           placeholder=""
@@ -596,7 +602,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projektende': (
       <div key="projektende" className="space-y-1.5">
-        <Label htmlFor="projektende">{fieldLabel('projekte', 'projektende')}</Label>
+        <Label htmlFor="projektende">{labelFor('projektende')}</Label>
         <DatePicker
           id="projektende"
           placeholder=""
@@ -608,7 +614,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'notizen': (
       <div key="notizen" className="space-y-1.5">
-        <Label htmlFor="notizen">{fieldLabel('projekte', 'notizen')}</Label>
+        <Label htmlFor="notizen">{labelFor('notizen')}</Label>
         <Textarea
           id="notizen"
           placeholder=""
@@ -620,13 +626,13 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'kunde': (
       <div key="kunde" className="space-y-1.5">
-        <Label htmlFor="kunde">{fieldLabel('projekte', 'kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
           placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.kundenname ?? r.record_id),
+            label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.kunde)}
           onChange={id => setFields(f => ({ ...f, kunde: id ? createRecordUrl(APP_IDS.KUNDEN, id) : undefined }))}
@@ -640,13 +646,13 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
     ),
     'projektleitung': (
       <div key="projektleitung" className="space-y-1.5">
-        <Label htmlFor="projektleitung">{fieldLabel('projekte', 'projektleitung')}</Label>
+        <Label htmlFor="projektleitung">{labelFor('projektleitung')}</Label>
         <Combobox
           id="projektleitung"
           placeholder=""
           items={beraterInnenListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.nachname ?? r.record_id),
+            label: displayNameOf('berater/innen', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           value={extractRecordId(fields.projektleitung)}
           onChange={id => setFields(f => ({ ...f, projektleitung: id ? createRecordUrl(APP_IDS.BERATERINNEN, id) : undefined }))}
@@ -656,7 +662,15 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['projektkennung', 'projektnummer', 'projektart', 'projektstart_jahr', 'status', 'kunde'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -797,7 +811,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-green-500/40 bg-green-50/50'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -816,11 +830,11 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-green-600" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">{t('scan_success')}</p>
+                    <p className="text-sm font-medium text-green-700">{t('scan_success')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
@@ -937,7 +951,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
                 if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
                   return (
                     <div key={k} className="space-y-1.5 min-w-0">
-                      <Label>{fieldLabel('projekte', k)}</Label>
+                      <Label>{labelFor(k)}</Label>
                       <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
                     </div>
                   );
@@ -1111,7 +1125,7 @@ export function ProjekteDialog({ open, onClose, onSubmit, defaultValues, recordI
           setCreateBeraterInnenOpen(false);
         }}
         defaultValues={createBeraterInnenInitial
-          ? ({ nachname: createBeraterInnenInitial } as any)
+          ? ({ titel: createBeraterInnenInitial } as any)
           : undefined}
         leistungskatalogList={[]}
         projekteList={[]}

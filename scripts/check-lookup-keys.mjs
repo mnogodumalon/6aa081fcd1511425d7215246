@@ -71,8 +71,12 @@ const VALID_KEYS = {
   ],
   "kundentyp": [
     "behoerde",
+    "caritas",
+    "diakonie",
     "einzelperson",
     "firma",
+    "inklusionsbetrieb",
+    "kirche",
     "sonstiges"
   ],
   "leistungstyp": [

@@ -10,6 +10,18 @@ export type LookupValue = { key: string; label: string };
  *  error messages (a plain primitive alias gets normalized away). */
 export type RecordUrl = string & {};
 export type GeoLocation = { lat: number; long: number; info?: string };
+/** A geo value as the REST API takes it on WRITE: `info` is required there
+ *  (400 illegal_field_value "must contain the key 'info'" without it). A point
+ *  nobody named — the device's position, a map click — is named by its
+ *  coordinates. Every write path calls this (service, public client); anything
+ *  that is not a point passes through untouched. */
+export function geoForWire(v: unknown): unknown {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+  const g = v as { lat?: unknown; long?: unknown; info?: unknown };
+  if (typeof g.lat !== 'number' || typeof g.long !== 'number') return v;
+  if (typeof g.info === 'string' && g.info.trim()) return v;
+  return { ...g, info: `${g.lat.toFixed(5)}, ${g.long.toFixed(5)}` };
+}
 
 export type AttachmentType = 'file' | 'note' | 'url' | 'json';
 export interface Attachment {
@@ -280,10 +292,10 @@ export const APP_IDS = {
 
 export const LOOKUP_OPTIONS: Record<string, Record<string, {key: string, label: string}[]>> = {
   'berater/innen': {
-    status: [{ key: "urlaub", get label() { return lookupLabel('berater/innen', 'status', "urlaub") ?? "Urlaub"; } }, { key: "elternzeit", get label() { return lookupLabel('berater/innen', 'status', "elternzeit") ?? "Elternzeit"; } }, { key: "aktiv", get label() { return lookupLabel('berater/innen', 'status', "aktiv") ?? "Aktiv"; } }, { key: "unternehmen_verlassen", get label() { return lookupLabel('berater/innen', 'status', "unternehmen_verlassen") ?? "Unternehmen verlassen"; } }, { key: "sonstiges", get label() { return lookupLabel('berater/innen', 'status', "sonstiges") ?? "Sonstiges"; } }],
+    status: [{ key: "aktiv", get label() { return lookupLabel('berater/innen', 'status', "aktiv") ?? "Aktiv"; } }, { key: "urlaub", get label() { return lookupLabel('berater/innen', 'status', "urlaub") ?? "Urlaub"; } }, { key: "elternzeit", get label() { return lookupLabel('berater/innen', 'status', "elternzeit") ?? "Elternzeit"; } }, { key: "unternehmen_verlassen", get label() { return lookupLabel('berater/innen', 'status', "unternehmen_verlassen") ?? "Unternehmen verlassen"; } }, { key: "sonstiges", get label() { return lookupLabel('berater/innen', 'status', "sonstiges") ?? "Sonstiges"; } }],
   },
   'kunden': {
-    kundentyp: [{ key: "einzelperson", get label() { return lookupLabel('kunden', 'kundentyp', "einzelperson") ?? "Einzelperson"; } }, { key: "firma", get label() { return lookupLabel('kunden', 'kundentyp', "firma") ?? "Firma"; } }, { key: "behoerde", get label() { return lookupLabel('kunden', 'kundentyp', "behoerde") ?? "Behörde"; } }, { key: "sonstiges", get label() { return lookupLabel('kunden', 'kundentyp', "sonstiges") ?? "Sonstiges"; } }],
+    kundentyp: [{ key: "einzelperson", get label() { return lookupLabel('kunden', 'kundentyp', "einzelperson") ?? "Einzelperson"; } }, { key: "firma", get label() { return lookupLabel('kunden', 'kundentyp', "firma") ?? "Firma"; } }, { key: "behoerde", get label() { return lookupLabel('kunden', 'kundentyp', "behoerde") ?? "Behörde"; } }, { key: "kirche", get label() { return lookupLabel('kunden', 'kundentyp', "kirche") ?? "Kirche"; } }, { key: "diakonie", get label() { return lookupLabel('kunden', 'kundentyp', "diakonie") ?? "Diakonie"; } }, { key: "caritas", get label() { return lookupLabel('kunden', 'kundentyp', "caritas") ?? "Caritas"; } }, { key: "inklusionsbetrieb", get label() { return lookupLabel('kunden', 'kundentyp', "inklusionsbetrieb") ?? "Inklusionsbetrieb"; } }, { key: "sonstiges", get label() { return lookupLabel('kunden', 'kundentyp', "sonstiges") ?? "Sonstiges"; } }],
     bevorzugte_kontaktart: [{ key: "email", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "email") ?? "E-Mail"; } }, { key: "telefon", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "telefon") ?? "Telefon"; } }, { key: "post", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "post") ?? "Post"; } }, { key: "persoenlich", get label() { return lookupLabel('kunden', 'bevorzugte_kontaktart', "persoenlich") ?? "Persönlich"; } }],
   },
   'leistungskatalog': {

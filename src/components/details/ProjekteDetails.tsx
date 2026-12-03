@@ -7,6 +7,7 @@ import {
 import { t, appLabel, fieldLabel } from '@/i18n';
 import { SatelliteSection } from '@/components/SatelliteSection';
 import { usePermissions } from '@/lib/permissions';
+import { displayNameOf, displayPart } from '@/lib/journey/rules';
 
 export interface ProjekteDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -108,19 +109,19 @@ export function ProjekteDetails({
       <RecordSection title={t('relations')} cols={2}>
         <RecordRelation
           label={fieldLabel('projekte', 'ansprechpartner_kunde')}
-          name={ansprechpartner_kundeTarget?.fields.vorname ?? '—'}
+          name={ansprechpartner_kundeTarget ? (displayNameOf('ansprechpartner', ansprechpartner_kundeTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[ansprechpartner_kundeTarget?.fields.email, ansprechpartner_kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
           onClick={ansprechpartner_kundeTarget && onOpenAnsprechpartner ? () => onOpenAnsprechpartner!(ansprechpartner_kundeTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('projekte', 'kunde')}
-          name={kundeTarget?.fields.kundenname ?? '—'}
+          name={kundeTarget ? (displayNameOf('kunden', kundeTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[kundeTarget?.fields.email, kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
           onClick={kundeTarget && onOpenKunden ? () => onOpenKunden!(kundeTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('projekte', 'projektleitung')}
-          name={projektleitungTarget?.fields.nachname ?? '—'}
+          name={projektleitungTarget ? (displayNameOf('berater/innen', projektleitungTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[projektleitungTarget?.fields.email_beruflich, projektleitungTarget?.fields.email_privat].filter(Boolean).join(' · ') || undefined}
           onClick={projektleitungTarget && onOpenBeraterInnen ? () => onOpenBeraterInnen!(projektleitungTarget!) : undefined}
         />
@@ -129,7 +130,7 @@ export function ProjekteDetails({
       <SatelliteSection
         title={`${appLabel('berater/innen')} · ${fieldLabel('berater/innen', 'projekte')}`}
         items={beraterInnenProjekteList.filter(r => Array.isArray(r.fields.projekte) && r.fields.projekte.some((u: unknown) => extractRecordId(u) === record.record_id))}
-        map={r => ({ name: r.fields.nachname ?? appLabel('berater/innen'), meta: r.fields.einstiegsdatum })}
+        map={r => ({ name: displayNameOf('berater/innen', r.fields as Record<string, unknown>) || appLabel('berater/innen'), meta: displayPart(r.fields.einstiegsdatum) })}
         onOpen={onOpenBeraterInnenProjekte}
         onAdd={onAddBeraterInnenProjekte}
         onPick={onPickBeraterInnenProjekte}
@@ -139,7 +140,7 @@ export function ProjekteDetails({
       <SatelliteSection
         title={`${appLabel('kunden')} · ${fieldLabel('kunden', 'laufende_projekte')}`}
         items={kundenLaufendeProjekteList.filter(r => Array.isArray(r.fields.laufende_projekte) && r.fields.laufende_projekte.some((u: unknown) => extractRecordId(u) === record.record_id))}
-        map={r => ({ name: r.fields.kundenname ?? appLabel('kunden'), meta: r.fields.anlagedatum })}
+        map={r => ({ name: displayNameOf('kunden', r.fields as Record<string, unknown>) || appLabel('kunden'), meta: displayPart(r.fields.anlagedatum) })}
         onOpen={onOpenKundenLaufendeProjekte}
         onAdd={onAddKundenLaufendeProjekte}
         onPick={onPickKundenLaufendeProjekte}
@@ -149,7 +150,7 @@ export function ProjekteDetails({
       <SatelliteSection
         title={appLabel('angebote')}
         items={angeboteList.filter(r => extractRecordId(r.fields.projekt) === record.record_id)}
-        map={r => ({ name: r.fields.angebotsnummer ?? appLabel('angebote'), meta: r.fields.angebotsdatum })}
+        map={r => ({ name: displayNameOf('angebote', r.fields as Record<string, unknown>) || appLabel('angebote'), meta: displayPart(r.fields.angebotsdatum) })}
         onOpen={onOpenAngebote}
         onAdd={onAddAngebote}
         getKey={r => r.record_id}
@@ -158,7 +159,7 @@ export function ProjekteDetails({
       <SatelliteSection
         title={appLabel('zeiterfassung')}
         items={zeiterfassungList.filter(r => extractRecordId(r.fields.projekt) === record.record_id)}
-        map={r => ({ name: r.fields.jahr ?? appLabel('zeiterfassung'), meta: r.fields.datum })}
+        map={r => ({ name: displayNameOf('zeiterfassung', r.fields as Record<string, unknown>) || appLabel('zeiterfassung'), meta: displayPart(r.fields.datum) })}
         onOpen={onOpenZeiterfassung}
         onAdd={onAddZeiterfassung}
         getKey={r => r.record_id}
@@ -167,7 +168,7 @@ export function ProjekteDetails({
       <SatelliteSection
         title={appLabel('rechnungen')}
         items={rechnungenList.filter(r => extractRecordId(r.fields.projekt) === record.record_id)}
-        map={r => ({ name: r.fields.rechnungsnummer ?? appLabel('rechnungen'), meta: r.fields.rechnungsdatum })}
+        map={r => ({ name: displayNameOf('rechnungen', r.fields as Record<string, unknown>) || appLabel('rechnungen'), meta: displayPart(r.fields.rechnungsdatum) })}
         onOpen={onOpenRechnungen}
         onAdd={onAddRechnungen}
         getKey={r => r.record_id}

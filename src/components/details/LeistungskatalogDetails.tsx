@@ -7,6 +7,7 @@ import {
 import { t, appLabel, fieldLabel } from '@/i18n';
 import { SatelliteSection } from '@/components/SatelliteSection';
 import { usePermissions } from '@/lib/permissions';
+import { displayNameOf, displayPart } from '@/lib/journey/rules';
 
 export interface LeistungskatalogDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -55,13 +56,13 @@ export function LeistungskatalogDetails({
         <RecordField label={fieldLabel('leistungskatalog', 'einheit')} value={record.fields.einheit} format="pill" />
         <RecordField label={fieldLabel('leistungskatalog', 'verfuegbarkeit')} value={record.fields.verfuegbarkeit} format="longtext" className="md:col-span-2" />
         <RecordField label={fieldLabel('leistungskatalog', 'kuerzel')} value={record.fields.kuerzel} format="text" />
-        <RecordField label={fieldLabel('leistungskatalog', 'berater_innen')} value={Array.isArray(record.fields.berater_innen) ? record.fields.berater_innen.map((u: unknown) => beraterInnenList.find(t => t.record_id === extractRecordId(u))?.fields.nachname ?? '—').join(', ') : null} format="text" />
+        <RecordField label={fieldLabel('leistungskatalog', 'berater_innen')} value={Array.isArray(record.fields.berater_innen) ? record.fields.berater_innen.map((u: unknown) => beraterInnenList.find(t => t.record_id === extractRecordId(u))?.fields.titel ?? '—').join(', ') : null} format="text" />
       </RecordSection>
 
       <SatelliteSection
         title={`${appLabel('berater/innen')} · ${fieldLabel('berater/innen', 'leistungen')}`}
         items={beraterInnenLeistungenList.filter(r => Array.isArray(r.fields.leistungen) && r.fields.leistungen.some((u: unknown) => extractRecordId(u) === record.record_id))}
-        map={r => ({ name: r.fields.nachname ?? appLabel('berater/innen'), meta: r.fields.einstiegsdatum })}
+        map={r => ({ name: displayNameOf('berater/innen', r.fields as Record<string, unknown>) || appLabel('berater/innen'), meta: displayPart(r.fields.einstiegsdatum) })}
         onOpen={onOpenBeraterInnenLeistungen}
         onAdd={onAddBeraterInnenLeistungen}
         onPick={onPickBeraterInnenLeistungen}
@@ -71,7 +72,7 @@ export function LeistungskatalogDetails({
       <SatelliteSection
         title={appLabel('zeiterfassung')}
         items={zeiterfassungList.filter(r => extractRecordId(r.fields.leistung) === record.record_id)}
-        map={r => ({ name: r.fields.jahr ?? appLabel('zeiterfassung'), meta: r.fields.datum })}
+        map={r => ({ name: displayNameOf('zeiterfassung', r.fields as Record<string, unknown>) || appLabel('zeiterfassung'), meta: displayPart(r.fields.datum) })}
         onOpen={onOpenZeiterfassung}
         onAdd={onAddZeiterfassung}
         getKey={r => r.record_id}

@@ -15,7 +15,7 @@
  *  ✓ useState<BeraterInnenDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { BeraterInnen, Leistungskatalog, Projekte, LookupValue } from '@/types/app';
+import type { BeraterInnen, Leistungskatalog, Projekte, LookupValue, CreateBeraterInnen } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, extractRecordIds, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -26,10 +26,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/BeraterInnen';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
 import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
 import { Combobox, MultiCombobox } from '@/components/Combobox';
@@ -141,6 +142,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateBeraterInnen> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['nachname', 'vorname', 'email_beruflich', 'status'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -198,7 +200,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<BeraterInnen['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<BeraterInnen['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -299,7 +301,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
         }
       }
       const photoContext = contextParts.length ? contextParts.join('\n') : undefined;
-      const schema = `{\n  "nachname": string | null, // Nachname\n  "vorname": string | null, // Vorname\n  "titel": string | null, // Titel (optional)\n  "strasse": string | null, // Straße (privat)\n  "hausnummer": string | null, // Hausnummer (privat)\n  "plz": string | null, // Postleitzahl (privat)\n  "ort": string | null, // Ort (privat)\n  "email_beruflich": string | null, // E-Mail (beruflich)\n  "email_privat": string | null, // E-Mail (privat)\n  "telefon": string | null, // Telefon (privat)\n  "einstiegsdatum": string | null, // YYYY-MM-DD\n  "status": LookupValue | null, // Status (select one key: "urlaub" | "elternzeit" | "aktiv" | "unternehmen_verlassen" | "sonstiges") mapping: urlaub=Urlaub, elternzeit=Elternzeit, aktiv=Aktiv, unternehmen_verlassen=Unternehmen verlassen, sonstiges=Sonstiges\n  "stundensatz": number | null, // Stundensatz (€/h)\n  "sonstiges_1": string | null, // Sonstige Anmerkungen (1)\n  "sonstiges_2": string | null, // Sonstige Anmerkungen (2)\n  "strasse_geschaeftlich": string | null, // Straße (geschäftlich)\n  "hausnummer_geschaeftlich": string | null, // Hausnummer (geschäftlich)\n  "plz_geschaeftlich": string | null, // Postleitzahl (geschäftlich)\n  "ort_geschaeftlich": string | null, // Ort (geschäftlich)\n  "telefon_geschaeftlich": string | null, // Telefon (geschäftlich)\n  "leistungen": string[] | null, // Display names from Leistungskatalog, one per referenced record (see <available-records>)\n  "projekte": string[] | null, // Display names from Projekte, one per referenced record (see <available-records>)\n}`;
+      const schema = `{\n  "nachname": string | null, // Nachname\n  "vorname": string | null, // Vorname\n  "titel": string | null, // Titel (optional)\n  "strasse": string | null, // Straße (privat)\n  "hausnummer": string | null, // Hausnummer (privat)\n  "plz": string | null, // Postleitzahl (privat)\n  "ort": string | null, // Ort (privat)\n  "email_beruflich": string | null, // E-Mail (beruflich)\n  "email_privat": string | null, // E-Mail (privat)\n  "telefon": string | null, // Telefon (privat)\n  "einstiegsdatum": string | null, // YYYY-MM-DD\n  "status": LookupValue | null, // Status (select one key: "aktiv" | "urlaub" | "elternzeit" | "unternehmen_verlassen" | "sonstiges") mapping: aktiv=Aktiv, urlaub=Urlaub, elternzeit=Elternzeit, unternehmen_verlassen=Unternehmen verlassen, sonstiges=Sonstiges\n  "stundensatz": number | null, // Stundensatz (€/h)\n  "sonstiges_1": string | null, // Sonstige Anmerkungen (1)\n  "sonstiges_2": string | null, // Sonstige Anmerkungen (2)\n  "strasse_geschaeftlich": string | null, // Straße (geschäftlich)\n  "hausnummer_geschaeftlich": string | null, // Hausnummer (geschäftlich)\n  "plz_geschaeftlich": string | null, // Postleitzahl (geschäftlich)\n  "ort_geschaeftlich": string | null, // Ort (geschäftlich)\n  "telefon_geschaeftlich": string | null, // Telefon (geschäftlich)\n  "leistungen": string[] | null, // Display names from Leistungskatalog, one per referenced record (see <available-records>)\n  "projekte": string[] | null, // Display names from Projekte, one per referenced record (see <available-records>)\n}`;
       const raw = await extractFromInput<Record<string, unknown>>(schema, {
         dataUri: uri,
         userText: aiText.trim() || undefined,
@@ -374,14 +376,18 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues
-    ? t('edit_entity', { entity: appLabel('berater/innen') })
-    : t('new_entity', { entity: appLabel('berater/innen') });
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('berater/innen') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('berater/innen') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('berater/innen', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'nachname': (
       <div key="nachname" className="space-y-1.5">
-        <Label htmlFor="nachname">{fieldLabel('berater/innen', 'nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="nachname">{labelFor('nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="nachname"
           placeholder=""
@@ -396,7 +402,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'vorname': (
       <div key="vorname" className="space-y-1.5">
-        <Label htmlFor="vorname">{fieldLabel('berater/innen', 'vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="vorname">{labelFor('vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="vorname"
           placeholder=""
@@ -411,7 +417,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'titel': (
       <div key="titel" className="space-y-1.5">
-        <Label htmlFor="titel">{fieldLabel('berater/innen', 'titel')}</Label>
+        <Label htmlFor="titel">{labelFor('titel')}</Label>
         <Input
           id="titel"
           placeholder=""
@@ -422,7 +428,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'strasse': (
       <div key="strasse" className="space-y-1.5">
-        <Label htmlFor="strasse">{fieldLabel('berater/innen', 'strasse')}</Label>
+        <Label htmlFor="strasse">{labelFor('strasse')}</Label>
         <Input
           id="strasse"
           placeholder=""
@@ -433,7 +439,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'hausnummer': (
       <div key="hausnummer" className="space-y-1.5">
-        <Label htmlFor="hausnummer">{fieldLabel('berater/innen', 'hausnummer')}</Label>
+        <Label htmlFor="hausnummer">{labelFor('hausnummer')}</Label>
         <Input
           id="hausnummer"
           placeholder=""
@@ -444,7 +450,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'plz': (
       <div key="plz" className="space-y-1.5">
-        <Label htmlFor="plz">{fieldLabel('berater/innen', 'plz')}</Label>
+        <Label htmlFor="plz">{labelFor('plz')}</Label>
         <Input
           id="plz"
           placeholder=""
@@ -455,7 +461,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'ort': (
       <div key="ort" className="space-y-1.5">
-        <Label htmlFor="ort">{fieldLabel('berater/innen', 'ort')}</Label>
+        <Label htmlFor="ort">{labelFor('ort')}</Label>
         <Input
           id="ort"
           placeholder=""
@@ -466,7 +472,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'email_beruflich': (
       <div key="email_beruflich" className="space-y-1.5">
-        <Label htmlFor="email_beruflich">{fieldLabel('berater/innen', 'email_beruflich')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="email_beruflich">{labelFor('email_beruflich')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="email_beruflich"
           type="email"
@@ -483,7 +489,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'email_privat': (
       <div key="email_privat" className="space-y-1.5">
-        <Label htmlFor="email_privat">{fieldLabel('berater/innen', 'email_privat')}</Label>
+        <Label htmlFor="email_privat">{labelFor('email_privat')}</Label>
         <Input
           id="email_privat"
           type="email"
@@ -496,7 +502,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'telefon': (
       <div key="telefon" className="space-y-1.5">
-        <Label htmlFor="telefon">{fieldLabel('berater/innen', 'telefon')}</Label>
+        <Label htmlFor="telefon">{labelFor('telefon')}</Label>
         <Input
           id="telefon"
           type="tel"
@@ -509,7 +515,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'einstiegsdatum': (
       <div key="einstiegsdatum" className="space-y-1.5">
-        <Label htmlFor="einstiegsdatum">{fieldLabel('berater/innen', 'einstiegsdatum')}</Label>
+        <Label htmlFor="einstiegsdatum">{labelFor('einstiegsdatum')}</Label>
         <DatePicker
           id="einstiegsdatum"
           placeholder=""
@@ -521,8 +527,21 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'status': (
       <div key="status" className="space-y-1.5">
-        <Label htmlFor="status">{fieldLabel('berater/innen', 'status')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="status">{labelFor('status')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={lookupKey(fields.status) === 'aktiv'}
+            onClick={() => setFields(f => ({ ...f, status: (lookupKey(f.status) === 'aktiv' ? undefined : 'aktiv') as any }))}
+            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+              lookupKey(fields.status) === 'aktiv'
+                ? 'bg-foreground text-background border-foreground'
+                : 'bg-background text-foreground border-input hover:bg-accent'
+            }`}
+          >
+            {lookupLabel('berater/innen', 'status', 'aktiv') ?? 'Aktiv'}
+          </button>
           <button
             type="button"
             role="radio"
@@ -548,19 +567,6 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
             }`}
           >
             {lookupLabel('berater/innen', 'status', 'elternzeit') ?? 'Elternzeit'}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lookupKey(fields.status) === 'aktiv'}
-            onClick={() => setFields(f => ({ ...f, status: (lookupKey(f.status) === 'aktiv' ? undefined : 'aktiv') as any }))}
-            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              lookupKey(fields.status) === 'aktiv'
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-background text-foreground border-input hover:bg-accent'
-            }`}
-          >
-            {lookupLabel('berater/innen', 'status', 'aktiv') ?? 'Aktiv'}
           </button>
           <button
             type="button"
@@ -596,7 +602,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'stundensatz': (
       <div key="stundensatz" className="space-y-1.5">
-        <Label htmlFor="stundensatz">{fieldLabel('berater/innen', 'stundensatz')}</Label>
+        <Label htmlFor="stundensatz">{labelFor('stundensatz')}</Label>
         <Input
           id="stundensatz"
           type="number"
@@ -611,7 +617,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'sonstiges_1': (
       <div key="sonstiges_1" className="space-y-1.5">
-        <Label htmlFor="sonstiges_1">{fieldLabel('berater/innen', 'sonstiges_1')}</Label>
+        <Label htmlFor="sonstiges_1">{labelFor('sonstiges_1')}</Label>
         <Textarea
           id="sonstiges_1"
           placeholder=""
@@ -623,7 +629,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'sonstiges_2': (
       <div key="sonstiges_2" className="space-y-1.5">
-        <Label htmlFor="sonstiges_2">{fieldLabel('berater/innen', 'sonstiges_2')}</Label>
+        <Label htmlFor="sonstiges_2">{labelFor('sonstiges_2')}</Label>
         <Textarea
           id="sonstiges_2"
           placeholder=""
@@ -635,7 +641,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'strasse_geschaeftlich': (
       <div key="strasse_geschaeftlich" className="space-y-1.5">
-        <Label htmlFor="strasse_geschaeftlich">{fieldLabel('berater/innen', 'strasse_geschaeftlich')}</Label>
+        <Label htmlFor="strasse_geschaeftlich">{labelFor('strasse_geschaeftlich')}</Label>
         <Input
           id="strasse_geschaeftlich"
           placeholder=""
@@ -646,7 +652,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'hausnummer_geschaeftlich': (
       <div key="hausnummer_geschaeftlich" className="space-y-1.5">
-        <Label htmlFor="hausnummer_geschaeftlich">{fieldLabel('berater/innen', 'hausnummer_geschaeftlich')}</Label>
+        <Label htmlFor="hausnummer_geschaeftlich">{labelFor('hausnummer_geschaeftlich')}</Label>
         <Input
           id="hausnummer_geschaeftlich"
           placeholder=""
@@ -657,7 +663,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'plz_geschaeftlich': (
       <div key="plz_geschaeftlich" className="space-y-1.5">
-        <Label htmlFor="plz_geschaeftlich">{fieldLabel('berater/innen', 'plz_geschaeftlich')}</Label>
+        <Label htmlFor="plz_geschaeftlich">{labelFor('plz_geschaeftlich')}</Label>
         <Input
           id="plz_geschaeftlich"
           placeholder=""
@@ -668,7 +674,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'ort_geschaeftlich': (
       <div key="ort_geschaeftlich" className="space-y-1.5">
-        <Label htmlFor="ort_geschaeftlich">{fieldLabel('berater/innen', 'ort_geschaeftlich')}</Label>
+        <Label htmlFor="ort_geschaeftlich">{labelFor('ort_geschaeftlich')}</Label>
         <Input
           id="ort_geschaeftlich"
           placeholder=""
@@ -679,7 +685,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'telefon_geschaeftlich': (
       <div key="telefon_geschaeftlich" className="space-y-1.5">
-        <Label htmlFor="telefon_geschaeftlich">{fieldLabel('berater/innen', 'telefon_geschaeftlich')}</Label>
+        <Label htmlFor="telefon_geschaeftlich">{labelFor('telefon_geschaeftlich')}</Label>
         <Input
           id="telefon_geschaeftlich"
           type="tel"
@@ -692,13 +698,13 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'leistungen': (
       <div key="leistungen" className="space-y-1.5">
-        <Label htmlFor="leistungen">{fieldLabel('berater/innen', 'leistungen')}</Label>
+        <Label htmlFor="leistungen">{labelFor('leistungen')}</Label>
         <MultiCombobox
           id="leistungen"
           placeholder=""
           items={leistungskatalogListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.leistungsbezeichnung ?? r.record_id),
+            label: displayNameOf('leistungskatalog', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           values={extractRecordIds(fields.leistungen)}
           onChange={ids => setFields(f => ({ ...f, leistungen: ids.length ? ids.map(id => createRecordUrl(APP_IDS.LEISTUNGSKATALOG, id)) as any : undefined }))}
@@ -709,13 +715,13 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
     ),
     'projekte': (
       <div key="projekte" className="space-y-1.5">
-        <Label htmlFor="projekte">{fieldLabel('berater/innen', 'projekte')}</Label>
+        <Label htmlFor="projekte">{labelFor('projekte')}</Label>
         <MultiCombobox
           id="projekte"
           placeholder=""
           items={projekteListAll.map(r => ({
             id: r.record_id,
-            label: String(r.fields.projektkennung ?? r.record_id),
+            label: displayNameOf('projekte', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           values={extractRecordIds(fields.projekte)}
           onChange={ids => setFields(f => ({ ...f, projekte: ids.length ? ids.map(id => createRecordUrl(APP_IDS.PROJEKTE, id)) as any : undefined }))}
@@ -725,7 +731,15 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['nachname', 'vorname', 'email_beruflich', 'status'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -866,7 +880,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-green-500/40 bg-green-50/50'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -885,11 +899,11 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-green-600" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">{t('scan_success')}</p>
+                    <p className="text-sm font-medium text-green-700">{t('scan_success')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
@@ -1006,7 +1020,7 @@ export function BeraterInnenDialog({ open, onClose, onSubmit, defaultValues, rec
                 if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
                   return (
                     <div key={k} className="space-y-1.5 min-w-0">
-                      <Label>{fieldLabel('berater/innen', k)}</Label>
+                      <Label>{labelFor(k)}</Label>
                       <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
                     </div>
                   );

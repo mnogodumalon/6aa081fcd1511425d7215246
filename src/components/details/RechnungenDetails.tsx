@@ -5,8 +5,9 @@ import {
   RecordSection, RecordField, RecordRelation, RecordAttachments,
 } from '@/components/widgets/RecordView';
 import { t, appLabel, fieldLabel } from '@/i18n';
-import { usePermissions } from '@/lib/permissions';
 import { MediaThumbnail } from '@/components/widgets/MediaViewer';
+import { usePermissions } from '@/lib/permissions';
+import { displayNameOf } from '@/lib/journey/rules';
 
 export interface RechnungenDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -59,7 +60,7 @@ export function RechnungenDetails({
             <MediaThumbnail src={record.fields.rechnungsdatei as string} fit="contain" className="max-h-64 w-full rounded-lg" />
           ) : '—'}
         </RecordField>
-        <RecordField label={fieldLabel('rechnungen', 'berater')} value={Array.isArray(record.fields.berater) ? record.fields.berater.map((u: unknown) => beraterInnenList.find(t => t.record_id === extractRecordId(u))?.fields.nachname ?? '—').join(', ') : null} format="text" />
+        <RecordField label={fieldLabel('rechnungen', 'berater')} value={Array.isArray(record.fields.berater) ? record.fields.berater.map((u: unknown) => beraterInnenList.find(t => t.record_id === extractRecordId(u))?.fields.titel ?? '—').join(', ') : null} format="text" />
         <RecordField label={fieldLabel('rechnungen', 'freigabestatus')} value={record.fields.freigabestatus} format="pill" />
         <RecordField label={fieldLabel('rechnungen', 'freigabedatum')} value={record.fields.freigabedatum} format="date" />
         <RecordField label={fieldLabel('rechnungen', 'freigabekommentar')} value={record.fields.freigabekommentar} format="longtext" className="md:col-span-2" />
@@ -69,19 +70,19 @@ export function RechnungenDetails({
       <RecordSection title={t('relations')} cols={2}>
         <RecordRelation
           label={fieldLabel('rechnungen', 'kunde')}
-          name={kundeTarget?.fields.kundenname ?? '—'}
+          name={kundeTarget ? (displayNameOf('kunden', kundeTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[kundeTarget?.fields.email, kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
           onClick={kundeTarget && onOpenKunden ? () => onOpenKunden!(kundeTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('rechnungen', 'projekt')}
-          name={projektTarget?.fields.projektkennung ?? '—'}
+          name={projektTarget ? (displayNameOf('projekte', projektTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[projektTarget?.fields.projektstart_jahr].filter(Boolean).join(' · ') || undefined}
           onClick={projektTarget && onOpenProjekte ? () => onOpenProjekte!(projektTarget!) : undefined}
         />
         <RecordRelation
           label={fieldLabel('rechnungen', 'freigabe_zustaendig')}
-          name={freigabe_zustaendigTarget?.fields.nachname ?? '—'}
+          name={freigabe_zustaendigTarget ? (displayNameOf('berater/innen', freigabe_zustaendigTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[freigabe_zustaendigTarget?.fields.email_beruflich, freigabe_zustaendigTarget?.fields.email_privat].filter(Boolean).join(' · ') || undefined}
           onClick={freigabe_zustaendigTarget && onOpenBeraterInnen ? () => onOpenBeraterInnen!(freigabe_zustaendigTarget!) : undefined}
         />

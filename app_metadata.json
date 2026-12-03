@@ -8,6 +8,8 @@
       "main": false,
       "controls": {
         "nachname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/nachname",
           "identifier": "nachname",
           "label": "Nachname",
           "type": "string",
@@ -20,9 +22,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "vorname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/vorname",
           "identifier": "vorname",
           "label": "Vorname",
           "type": "string",
@@ -35,9 +40,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "titel": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/titel",
           "identifier": "titel",
           "label": "Titel (optional)",
           "type": "string",
@@ -50,9 +58,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "strasse": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/strasse",
           "identifier": "strasse",
           "label": "Straße (privat)",
           "type": "string",
@@ -65,9 +76,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "hausnummer": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/hausnummer",
           "identifier": "hausnummer",
           "label": "Hausnummer (privat)",
           "type": "string",
@@ -80,9 +94,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "plz": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/plz",
           "identifier": "plz",
           "label": "Postleitzahl (privat)",
           "type": "string",
@@ -95,9 +112,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ort": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/ort",
           "identifier": "ort",
           "label": "Ort (privat)",
           "type": "string",
@@ -110,9 +130,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "email_beruflich": {
+          "kind": "emailcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/email_beruflich",
           "identifier": "email_beruflich",
           "label": "E-Mail (beruflich)",
           "type": "string",
@@ -125,9 +148,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "email_privat": {
+          "kind": "emailcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/email_privat",
           "identifier": "email_privat",
           "label": "E-Mail (privat)",
           "type": "string",
@@ -140,9 +166,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "telefon": {
+          "kind": "telcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/telefon",
           "identifier": "telefon",
           "label": "Telefon (privat)",
           "type": "string",
@@ -155,9 +184,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "einstiegsdatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/einstiegsdatum",
           "identifier": "einstiegsdatum",
           "label": "Einstiegsdatum",
           "type": "date",
@@ -170,9 +202,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "status": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/status",
           "identifier": "status",
           "label": "Status",
           "type": "lookup",
@@ -186,15 +221,50 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
+            "aktiv": "Aktiv",
             "urlaub": "Urlaub",
             "elternzeit": "Elternzeit",
-            "aktiv": "Aktiv",
             "unternehmen_verlassen": "Unternehmen verlassen",
             "sonstiges": "Sonstiges"
+          },
+          "lookup_items": {
+            "aktiv": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Aktiv",
+              "translations": null
+            },
+            "urlaub": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Urlaub",
+              "translations": null
+            },
+            "elternzeit": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Elternzeit",
+              "translations": null
+            },
+            "unternehmen_verlassen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Unternehmen verlassen",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            }
           }
         },
         "stundensatz": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/stundensatz",
           "identifier": "stundensatz",
           "label": "Stundensatz (€/h)",
           "type": "number",
@@ -208,9 +278,12 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "sonstiges_1": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/sonstiges_1",
           "identifier": "sonstiges_1",
           "label": "Sonstige Anmerkungen (1)",
           "type": "string",
@@ -223,9 +296,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "sonstiges_2": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/sonstiges_2",
           "identifier": "sonstiges_2",
           "label": "Sonstige Anmerkungen (2)",
           "type": "string",
@@ -238,9 +314,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "strasse_geschaeftlich": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/strasse_geschaeftlich",
           "identifier": "strasse_geschaeftlich",
           "label": "Straße (geschäftlich)",
           "type": "string",
@@ -253,9 +332,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "hausnummer_geschaeftlich": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/hausnummer_geschaeftlich",
           "identifier": "hausnummer_geschaeftlich",
           "label": "Hausnummer (geschäftlich)",
           "type": "string",
@@ -268,9 +350,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "plz_geschaeftlich": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/plz_geschaeftlich",
           "identifier": "plz_geschaeftlich",
           "label": "Postleitzahl (geschäftlich)",
           "type": "string",
@@ -283,9 +368,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ort_geschaeftlich": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/ort_geschaeftlich",
           "identifier": "ort_geschaeftlich",
           "label": "Ort (geschäftlich)",
           "type": "string",
@@ -298,9 +386,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "telefon_geschaeftlich": {
+          "kind": "telcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/telefon_geschaeftlich",
           "identifier": "telefon_geschaeftlich",
           "label": "Telefon (geschäftlich)",
           "type": "string",
@@ -313,15 +404,18 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "leistungen": {
+          "kind": "multipleapplookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/leistungen",
           "identifier": "leistungen",
           "label": "Durchführbare Leistungen",
           "type": "multipleapplookup",
           "subtype": "select",
           "fulltype": "multipleapplookup/select",
-          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Leistungskatalog' with the id `6aa081c82238262fa0d4700e`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/apps/6aa081c82238262fa0d4700e/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c82238262fa0d4700e/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
+          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Leistungskatalog' with the id `6aa081c82238262fa0d4700e`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c82238262fa0d4700e/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -329,15 +423,19 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c82238262fa0d4700e"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e",
+          "on_delete": null
         },
         "projekte": {
+          "kind": "multipleapplookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/controls/projekte",
           "identifier": "projekte",
           "label": "Aktuell zugewiesene Projekte",
           "type": "multipleapplookup",
           "subtype": "select",
           "fulltype": "multipleapplookup/select",
-          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
+          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -345,7 +443,9 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca",
+          "on_delete": null
         }
       }
     },
@@ -355,6 +455,8 @@
       "main": false,
       "controls": {
         "bemerkung": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/bemerkung",
           "identifier": "bemerkung",
           "label": "Bemerkung",
           "type": "string",
@@ -367,9 +469,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "hauptansprechpartner": {
+          "kind": "boolcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/hauptansprechpartner",
           "identifier": "hauptansprechpartner",
           "label": "Hauptansprechpartner",
           "type": "bool",
@@ -382,25 +487,32 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
-          "in_list": true,
+          "in_list": false,
           "in_mobile_list": true,
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728",
+          "on_delete": null
         },
         "vorname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/vorname",
           "identifier": "vorname",
           "label": "Vorname",
           "type": "string",
@@ -413,9 +525,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "nachname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/nachname",
           "identifier": "nachname",
           "label": "Nachname",
           "type": "string",
@@ -428,9 +543,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "email": {
+          "kind": "emailcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/email",
           "identifier": "email",
           "label": "E-Mail",
           "type": "string",
@@ -443,9 +561,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "telefon": {
+          "kind": "telcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/controls/telefon",
           "identifier": "telefon",
           "label": "Telefon",
           "type": "string",
@@ -458,7 +579,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     },
@@ -468,6 +590,8 @@
       "main": false,
       "controls": {
         "kundenname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/kundenname",
           "identifier": "kundenname",
           "label": "Name / Firmenname",
           "type": "string",
@@ -480,9 +604,12 @@
           "in_text": true,
           "in_structured_search": "simple",
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kundentyp": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/kundentyp",
           "identifier": "kundentyp",
           "label": "Kundentyp",
           "type": "lookup",
@@ -496,14 +623,71 @@
           "in_structured_search": "simple",
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "einzelperson": "Einzelperson",
             "firma": "Firma",
             "behoerde": "Behörde",
+            "kirche": "Kirche",
+            "diakonie": "Diakonie",
+            "caritas": "Caritas",
+            "inklusionsbetrieb": "Inklusionsbetrieb",
             "sonstiges": "Sonstiges"
+          },
+          "lookup_items": {
+            "einzelperson": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Einzelperson",
+              "translations": null
+            },
+            "firma": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Firma",
+              "translations": null
+            },
+            "behoerde": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Behörde",
+              "translations": null
+            },
+            "kirche": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Kirche",
+              "translations": null
+            },
+            "diakonie": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Diakonie",
+              "translations": null
+            },
+            "caritas": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Caritas",
+              "translations": null
+            },
+            "inklusionsbetrieb": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Inklusionsbetrieb",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            }
           }
         },
         "email": {
+          "kind": "emailcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/email",
           "identifier": "email",
           "label": "E-Mail",
           "type": "string",
@@ -516,9 +700,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "telefon": {
+          "kind": "telcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/telefon",
           "identifier": "telefon",
           "label": "Telefon",
           "type": "string",
@@ -531,9 +718,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "strasse": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/strasse",
           "identifier": "strasse",
           "label": "Straße",
           "type": "string",
@@ -546,9 +736,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "hausnummer": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/hausnummer",
           "identifier": "hausnummer",
           "label": "Hausnummer",
           "type": "string",
@@ -561,9 +754,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "plz": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/plz",
           "identifier": "plz",
           "label": "Postleitzahl",
           "type": "string",
@@ -576,9 +772,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ort": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/ort",
           "identifier": "ort",
           "label": "Ort",
           "type": "string",
@@ -591,9 +790,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "re_strasse": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/re_strasse",
           "identifier": "re_strasse",
           "label": "Rechnungsstraße",
           "type": "string",
@@ -606,9 +808,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "re_hausnummer": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/re_hausnummer",
           "identifier": "re_hausnummer",
           "label": "Rechnungs-Hausnummer",
           "type": "string",
@@ -621,9 +826,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "re_plz": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/re_plz",
           "identifier": "re_plz",
           "label": "Rechnungs-Postleitzahl",
           "type": "string",
@@ -636,9 +844,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "re_ort": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/re_ort",
           "identifier": "re_ort",
           "label": "Rechnungs-Ort",
           "type": "string",
@@ -651,9 +862,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "anlagedatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/anlagedatum",
           "identifier": "anlagedatum",
           "label": "Anlagedatum",
           "type": "date",
@@ -666,9 +880,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ap_titel": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/ap_titel",
           "identifier": "ap_titel",
           "label": "Titel Ansprechpartner",
           "type": "string",
@@ -681,9 +898,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ap_vorname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/ap_vorname",
           "identifier": "ap_vorname",
           "label": "Vorname Ansprechpartner",
           "type": "string",
@@ -696,9 +916,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ap_nachname": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/ap_nachname",
           "identifier": "ap_nachname",
           "label": "Nachname Ansprechpartner",
           "type": "string",
@@ -711,9 +934,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ap_email": {
+          "kind": "emailcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/ap_email",
           "identifier": "ap_email",
           "label": "E-Mail Ansprechpartner",
           "type": "string",
@@ -726,9 +952,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "ap_telefon": {
+          "kind": "telcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/ap_telefon",
           "identifier": "ap_telefon",
           "label": "Telefon Ansprechpartner",
           "type": "string",
@@ -741,9 +970,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "bevorzugte_kontaktart": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/bevorzugte_kontaktart",
           "identifier": "bevorzugte_kontaktart",
           "label": "Bevorzugte Kontaktart",
           "type": "lookup",
@@ -757,14 +989,43 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "email": "E-Mail",
             "telefon": "Telefon",
             "post": "Post",
             "persoenlich": "Persönlich"
+          },
+          "lookup_items": {
+            "email": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "E-Mail",
+              "translations": null
+            },
+            "telefon": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Telefon",
+              "translations": null
+            },
+            "post": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Post",
+              "translations": null
+            },
+            "persoenlich": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Persönlich",
+              "translations": null
+            }
           }
         },
         "letzter_kontakt_datum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/letzter_kontakt_datum",
           "identifier": "letzter_kontakt_datum",
           "label": "Datum letzter Kontakt",
           "type": "date",
@@ -777,9 +1038,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "letzter_kontakt_ansprechpartner": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/letzter_kontakt_ansprechpartner",
           "identifier": "letzter_kontakt_ansprechpartner",
           "label": "Ansprechpartner beim letzten Kontakt",
           "type": "string",
@@ -792,9 +1056,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "notizen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/notizen",
           "identifier": "notizen",
           "label": "Notizen",
           "type": "string",
@@ -807,15 +1074,18 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "laufende_projekte": {
+          "kind": "multipleapplookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/controls/laufende_projekte",
           "identifier": "laufende_projekte",
           "label": "Aktuell laufende Projekte",
           "type": "multipleapplookup",
           "subtype": "select",
           "fulltype": "multipleapplookup/select",
-          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
+          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -823,7 +1093,9 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca",
+          "on_delete": null
         }
       }
     },
@@ -833,6 +1105,8 @@
       "main": false,
       "controls": {
         "leistungsbezeichnung": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/leistungsbezeichnung",
           "identifier": "leistungsbezeichnung",
           "label": "Leistungsbezeichnung",
           "type": "string",
@@ -845,9 +1119,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "leistungstyp": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/leistungstyp",
           "identifier": "leistungstyp",
           "label": "Leistungstyp",
           "type": "lookup",
@@ -861,6 +1138,7 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "beratung": "Beratung",
             "entwicklung": "Entwicklung",
@@ -868,9 +1146,49 @@
             "support": "Support",
             "konzeption": "Konzeption",
             "sonstiges": "Sonstiges"
+          },
+          "lookup_items": {
+            "beratung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Beratung",
+              "translations": null
+            },
+            "entwicklung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Entwicklung",
+              "translations": null
+            },
+            "schulung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Schulung",
+              "translations": null
+            },
+            "support": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Support",
+              "translations": null
+            },
+            "konzeption": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Konzeption",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            }
           }
         },
         "beschreibung": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/beschreibung",
           "identifier": "beschreibung",
           "label": "Beschreibung",
           "type": "string",
@@ -883,9 +1201,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kostenvoranschlag": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/kostenvoranschlag",
           "identifier": "kostenvoranschlag",
           "label": "Normaler Kostenvoranschlag (€)",
           "type": "number",
@@ -899,9 +1220,12 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "stundensatz_leistung": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/stundensatz_leistung",
           "identifier": "stundensatz_leistung",
           "label": "Stundensatz für diese Leistung (€/h)",
           "type": "number",
@@ -915,9 +1239,12 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "einheit": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/einheit",
           "identifier": "einheit",
           "label": "Abrechnungseinheit",
           "type": "lookup",
@@ -931,14 +1258,43 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "stunde": "Stunde",
             "tag": "Tag",
             "pauschal": "Pauschal",
             "monat": "Monat"
+          },
+          "lookup_items": {
+            "stunde": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Stunde",
+              "translations": null
+            },
+            "tag": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Tag",
+              "translations": null
+            },
+            "pauschal": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Pauschal",
+              "translations": null
+            },
+            "monat": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Monat",
+              "translations": null
+            }
           }
         },
         "verfuegbarkeit": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/verfuegbarkeit",
           "identifier": "verfuegbarkeit",
           "label": "Verfügbarkeit / Hinweise",
           "type": "string",
@@ -951,9 +1307,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kuerzel": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/kuerzel",
           "identifier": "kuerzel",
           "label": "Kürzel",
           "type": "string",
@@ -966,15 +1325,18 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "berater_innen": {
+          "kind": "multipleapplookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/controls/berater_innen",
           "identifier": "berater_innen",
           "label": "Zuständige Berater/innen",
           "type": "multipleapplookup",
           "subtype": "select",
           "fulltype": "multipleapplookup/select",
-          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
+          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -982,7 +1344,9 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89",
+          "on_delete": null
         }
       }
     },
@@ -992,6 +1356,8 @@
       "main": false,
       "controls": {
         "projektkennung": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektkennung",
           "identifier": "projektkennung",
           "label": "Projektkennung",
           "type": "string",
@@ -1004,9 +1370,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "projektnummer": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektnummer",
           "identifier": "projektnummer",
           "label": "Projektnummer (ganze Zahl)",
           "type": "number",
@@ -1020,9 +1389,12 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "projektart": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektart",
           "identifier": "projektart",
           "label": "Projektart",
           "type": "lookup",
@@ -1036,6 +1408,7 @@
           "in_structured_search": "simple",
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "it_beratung": "IT-Beratung",
             "entwicklung": "Entwicklung",
@@ -1053,9 +1426,109 @@
             "workshops_seminare": "Workshops / Seminare",
             "immobilienprojekte": "Immobilienprojekte",
             "it_projekte": "IT-Projekte"
+          },
+          "lookup_items": {
+            "it_beratung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "IT-Beratung",
+              "translations": null
+            },
+            "entwicklung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Entwicklung",
+              "translations": null
+            },
+            "schulung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Schulung",
+              "translations": null
+            },
+            "konzeption": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Konzeption",
+              "translations": null
+            },
+            "support": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Support",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            },
+            "inklusionsbetriebe": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Inklusionsbetriebe",
+              "translations": null
+            },
+            "interimsgeschaeftsfuehrung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Interimsgeschäftsführung",
+              "translations": null
+            },
+            "projekte_inklusion": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Projekte Inklusion",
+              "translations": null
+            },
+            "strategieberatung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Strategieberatung",
+              "translations": null
+            },
+            "coaching": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Coaching",
+              "translations": null
+            },
+            "personalprojekte": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Personalprojekte",
+              "translations": null
+            },
+            "sonstige_projekte": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges / Andere Projekte",
+              "translations": null
+            },
+            "workshops_seminare": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Workshops / Seminare",
+              "translations": null
+            },
+            "immobilienprojekte": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Immobilienprojekte",
+              "translations": null
+            },
+            "it_projekte": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "IT-Projekte",
+              "translations": null
+            }
           }
         },
         "projektstart_jahr": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektstart_jahr",
           "identifier": "projektstart_jahr",
           "label": "Startjahr",
           "type": "string",
@@ -1068,9 +1541,12 @@
           "in_text": false,
           "in_structured_search": "simple",
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "projektstart_monat": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektstart_monat",
           "identifier": "projektstart_monat",
           "label": "Startmonat",
           "type": "lookup",
@@ -1084,6 +1560,7 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "januar": "Januar",
             "februar": "Februar",
@@ -1097,9 +1574,85 @@
             "oktober": "Oktober",
             "november": "November",
             "dezember": "Dezember"
+          },
+          "lookup_items": {
+            "januar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Januar",
+              "translations": null
+            },
+            "februar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Februar",
+              "translations": null
+            },
+            "maerz": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "März",
+              "translations": null
+            },
+            "april": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "April",
+              "translations": null
+            },
+            "mai": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Mai",
+              "translations": null
+            },
+            "juni": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Juni",
+              "translations": null
+            },
+            "juli": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Juli",
+              "translations": null
+            },
+            "august": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "August",
+              "translations": null
+            },
+            "september": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "September",
+              "translations": null
+            },
+            "oktober": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Oktober",
+              "translations": null
+            },
+            "november": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "November",
+              "translations": null
+            },
+            "dezember": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Dezember",
+              "translations": null
+            }
           }
         },
         "status": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/status",
           "identifier": "status",
           "label": "Projektstatus",
           "type": "lookup",
@@ -1110,22 +1663,45 @@
           "in_list": false,
           "in_mobile_list": true,
           "in_text": false,
-          "in_structured_search": "simple",
+          "in_structured_search": "extended",
           "in_fulltext_search": false,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "in_bearbeitung": "In Bearbeitung",
             "akquise": "Akquise",
             "abgeschlossen": "Abgeschlossen"
+          },
+          "lookup_items": {
+            "in_bearbeitung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "In Bearbeitung",
+              "translations": null
+            },
+            "akquise": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Akquise",
+              "translations": null
+            },
+            "abgeschlossen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Abgeschlossen",
+              "translations": null
+            }
           }
         },
         "ansprechpartner_kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/ansprechpartner_kunde",
           "identifier": "ansprechpartner_kunde",
           "label": "Ansprechpartner beim Kunden",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Ansprechpartner' with the id `6ae4be9511027e5851c7eae9` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6ae4be9511027e5851c7eae9/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6ae4be9511027e5851c7eae9/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Ansprechpartner' with the id `6ae4be9511027e5851c7eae9` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6ae4be9511027e5851c7eae9/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -1133,9 +1709,13 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6ae4be9511027e5851c7eae9"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6ae4be9511027e5851c7eae9",
+          "on_delete": null
         },
         "letzter_schritt": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/letzter_schritt",
           "identifier": "letzter_schritt",
           "label": "Letzter Schritt / aktueller Stand",
           "type": "string",
@@ -1148,9 +1728,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "projektende": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektende",
           "identifier": "projektende",
           "label": "Geplantes Projektende",
           "type": "date",
@@ -1163,9 +1746,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "notizen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/notizen",
           "identifier": "notizen",
           "label": "Notizen",
           "type": "string",
@@ -1178,15 +1764,18 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": true,
@@ -1194,15 +1783,19 @@
           "in_structured_search": "simple",
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728",
+          "on_delete": null
         },
         "projektleitung": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/controls/projektleitung",
           "identifier": "projektleitung",
           "label": "Projektleitung",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -1210,7 +1803,9 @@
           "in_structured_search": "simple",
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89",
+          "on_delete": null
         }
       }
     },
@@ -1220,6 +1815,8 @@
       "main": false,
       "controls": {
         "angebotsnummer": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/angebotsnummer",
           "identifier": "angebotsnummer",
           "label": "Angebotsnummer",
           "type": "string",
@@ -1232,9 +1829,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "angebotsjahr": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/angebotsjahr",
           "identifier": "angebotsjahr",
           "label": "Jahr",
           "type": "string",
@@ -1247,9 +1847,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "angebotstyp": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/angebotstyp",
           "identifier": "angebotstyp",
           "label": "Angebotstyp",
           "type": "lookup",
@@ -1263,15 +1866,50 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "dienstleistung": "Dienstleistungsangebot",
             "projekt": "Projektangebot",
             "wartung": "Wartungsangebot",
             "schulung": "Schulungsangebot",
             "sonstiges": "Sonstiges"
+          },
+          "lookup_items": {
+            "dienstleistung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Dienstleistungsangebot",
+              "translations": null
+            },
+            "projekt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Projektangebot",
+              "translations": null
+            },
+            "wartung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Wartungsangebot",
+              "translations": null
+            },
+            "schulung": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Schulungsangebot",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            }
           }
         },
         "angebotsdatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/angebotsdatum",
           "identifier": "angebotsdatum",
           "label": "Angebotsdatum",
           "type": "date",
@@ -1284,9 +1922,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "gueltig_bis": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/gueltig_bis",
           "identifier": "gueltig_bis",
           "label": "Gültig bis",
           "type": "date",
@@ -1299,9 +1940,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "zeitrahmen_anfang": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/zeitrahmen_anfang",
           "identifier": "zeitrahmen_anfang",
           "label": "Beginn",
           "type": "date",
@@ -1314,9 +1958,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "zeitrahmen_ende": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/zeitrahmen_ende",
           "identifier": "zeitrahmen_ende",
           "label": "Ende (falls vorhanden)",
           "type": "date",
@@ -1329,9 +1976,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "dauer": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/dauer",
           "identifier": "dauer",
           "label": "Dauer",
           "type": "string",
@@ -1344,9 +1994,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kostentyp": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/kostentyp",
           "identifier": "kostentyp",
           "label": "Kostentyp",
           "type": "lookup",
@@ -1360,6 +2013,7 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "einmalig": "Einmalig",
             "monatlich": "Monatlich",
@@ -1367,9 +2021,49 @@
             "nach_aufwand": "Nach Aufwand",
             "pauschal": "Pauschal",
             "sonstiges": "Sonstiges"
+          },
+          "lookup_items": {
+            "einmalig": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Einmalig",
+              "translations": null
+            },
+            "monatlich": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Monatlich",
+              "translations": null
+            },
+            "jaehrlich": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Jährlich",
+              "translations": null
+            },
+            "nach_aufwand": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Nach Aufwand",
+              "translations": null
+            },
+            "pauschal": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Pauschal",
+              "translations": null
+            },
+            "sonstiges": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Sonstiges",
+              "translations": null
+            }
           }
         },
         "kostenbetrag": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/kostenbetrag",
           "identifier": "kostenbetrag",
           "label": "Betrag (€)",
           "type": "number",
@@ -1383,9 +2077,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "kosten_beschreibung": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/kosten_beschreibung",
           "identifier": "kosten_beschreibung",
           "label": "Kostenbeschreibung",
           "type": "string",
@@ -1398,9 +2095,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "angebotsbeschreibung": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/angebotsbeschreibung",
           "identifier": "angebotsbeschreibung",
           "label": "Angebotsbeschreibung",
           "type": "string",
@@ -1413,9 +2113,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "leistungspositionen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/leistungspositionen",
           "identifier": "leistungspositionen",
           "label": "Leistungspositionen",
           "type": "string",
@@ -1428,9 +2131,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "anmerkungen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/anmerkungen",
           "identifier": "anmerkungen",
           "label": "Anmerkungen / Sonstiges",
           "type": "string",
@@ -1443,9 +2149,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "vorlage_datei": {
+          "kind": "filecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/vorlage_datei",
           "identifier": "vorlage_datei",
           "label": "Angebotsvorlage (PDF/Dokument)",
           "type": "file",
@@ -1458,9 +2167,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "angebotsstatus": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/angebotsstatus",
           "identifier": "angebotsstatus",
           "label": "Angebotsstatus",
           "type": "lookup",
@@ -1474,21 +2186,56 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "entwurf": "Entwurf",
             "freigegeben": "Freigegeben",
             "versendet": "Versendet",
             "angenommen": "Angenommen",
             "abgelehnt": "Abgelehnt"
+          },
+          "lookup_items": {
+            "entwurf": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Entwurf",
+              "translations": null
+            },
+            "freigegeben": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Freigegeben",
+              "translations": null
+            },
+            "versendet": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Versendet",
+              "translations": null
+            },
+            "angenommen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Angenommen",
+              "translations": null
+            },
+            "abgelehnt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Abgelehnt",
+              "translations": null
+            }
           }
         },
         "projekt": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/projekt",
           "identifier": "projekt",
           "label": "Zugewiesenes Projekt",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -1496,15 +2243,19 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca",
+          "on_delete": null
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -1512,15 +2263,19 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728",
+          "on_delete": null
         },
         "freigabe_zustaendig": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/freigabe_zustaendig",
           "identifier": "freigabe_zustaendig",
           "label": "Zur Freigabe zugewiesen an",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -1528,9 +2283,13 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89",
+          "on_delete": null
         },
         "freigabestatus": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/freigabestatus",
           "identifier": "freigabestatus",
           "label": "Freigabestatus",
           "type": "lookup",
@@ -1544,14 +2303,43 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "nicht_zugewiesen": "Noch nicht zugewiesen",
             "ausstehend": "Freigabe ausstehend",
             "freigegeben": "Freigegeben",
             "abgelehnt": "Abgelehnt"
+          },
+          "lookup_items": {
+            "nicht_zugewiesen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Noch nicht zugewiesen",
+              "translations": null
+            },
+            "ausstehend": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Freigabe ausstehend",
+              "translations": null
+            },
+            "freigegeben": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Freigegeben",
+              "translations": null
+            },
+            "abgelehnt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Abgelehnt",
+              "translations": null
+            }
           }
         },
         "freigabedatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/freigabedatum",
           "identifier": "freigabedatum",
           "label": "Freigabedatum",
           "type": "date",
@@ -1564,9 +2352,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "freigabekommentar": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cb38637bacef45337c/controls/freigabekommentar",
           "identifier": "freigabekommentar",
           "label": "Freigabekommentar",
           "type": "string",
@@ -1579,7 +2370,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     },
@@ -1589,6 +2381,8 @@
       "main": false,
       "controls": {
         "datum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/datum",
           "identifier": "datum",
           "label": "Datum",
           "type": "date",
@@ -1601,9 +2395,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "stunden": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/stunden",
           "identifier": "stunden",
           "label": "Geleistete Stunden",
           "type": "number",
@@ -1617,9 +2414,12 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "monat": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/monat",
           "identifier": "monat",
           "label": "Abrechnungsmonat",
           "type": "lookup",
@@ -1633,6 +2433,7 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "januar": "Januar",
             "februar": "Februar",
@@ -1646,9 +2447,85 @@
             "oktober": "Oktober",
             "november": "November",
             "dezember": "Dezember"
+          },
+          "lookup_items": {
+            "januar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Januar",
+              "translations": null
+            },
+            "februar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Februar",
+              "translations": null
+            },
+            "maerz": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "März",
+              "translations": null
+            },
+            "april": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "April",
+              "translations": null
+            },
+            "mai": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Mai",
+              "translations": null
+            },
+            "juni": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Juni",
+              "translations": null
+            },
+            "juli": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Juli",
+              "translations": null
+            },
+            "august": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "August",
+              "translations": null
+            },
+            "september": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "September",
+              "translations": null
+            },
+            "oktober": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Oktober",
+              "translations": null
+            },
+            "november": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "November",
+              "translations": null
+            },
+            "dezember": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Dezember",
+              "translations": null
+            }
           }
         },
         "jahr": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/jahr",
           "identifier": "jahr",
           "label": "Abrechnungsjahr",
           "type": "string",
@@ -1661,9 +2538,12 @@
           "in_text": false,
           "in_structured_search": "simple",
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "taetigkeitsbeschreibung": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/taetigkeitsbeschreibung",
           "identifier": "taetigkeitsbeschreibung",
           "label": "Tätigkeitsbeschreibung",
           "type": "string",
@@ -1676,9 +2556,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "verrechenbar": {
+          "kind": "boolcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/verrechenbar",
           "identifier": "verrechenbar",
           "label": "Verrechenbar",
           "type": "bool",
@@ -1691,9 +2574,12 @@
           "in_text": false,
           "in_structured_search": "simple",
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "notizen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/notizen",
           "identifier": "notizen",
           "label": "Notizen",
           "type": "string",
@@ -1706,15 +2592,18 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": false,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "berater": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/berater",
           "identifier": "berater",
           "label": "Berater/in",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": true,
           "in_mobile_list": true,
@@ -1722,15 +2611,19 @@
           "in_structured_search": "simple",
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89",
+          "on_delete": null
         },
         "projekt": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/projekt",
           "identifier": "projekt",
           "label": "Projekt",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": true,
           "in_mobile_list": true,
@@ -1738,15 +2631,19 @@
           "in_structured_search": "simple",
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca",
+          "on_delete": null
         },
         "leistung": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081cc39a7f94cf37ce8a6/controls/leistung",
           "identifier": "leistung",
           "label": "Erbrachte Leistung",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Leistungskatalog' with the id `6aa081c82238262fa0d4700e` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c82238262fa0d4700e/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c82238262fa0d4700e/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Leistungskatalog' with the id `6aa081c82238262fa0d4700e` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c82238262fa0d4700e/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": true,
           "in_mobile_list": false,
@@ -1754,7 +2651,9 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c82238262fa0d4700e"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c82238262fa0d4700e",
+          "on_delete": null
         }
       }
     },
@@ -1764,6 +2663,8 @@
       "main": false,
       "controls": {
         "rechnungsnummer": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/rechnungsnummer",
           "identifier": "rechnungsnummer",
           "label": "Rechnungsnummer",
           "type": "string",
@@ -1776,9 +2677,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "rechnungsdatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/rechnungsdatum",
           "identifier": "rechnungsdatum",
           "label": "Rechnungsdatum",
           "type": "date",
@@ -1791,9 +2695,12 @@
           "in_text": true,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "faelligkeitsdatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/faelligkeitsdatum",
           "identifier": "faelligkeitsdatum",
           "label": "Fälligkeitsdatum",
           "type": "date",
@@ -1806,9 +2713,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": true,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "rechnungsstatus": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/rechnungsstatus",
           "identifier": "rechnungsstatus",
           "label": "Rechnungsstatus",
           "type": "lookup",
@@ -1822,14 +2732,43 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "offen": "Offen",
             "bezahlt": "Bezahlt",
             "storniert": "Storniert",
             "ueberfaellig": "Überfällig"
+          },
+          "lookup_items": {
+            "offen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Offen",
+              "translations": null
+            },
+            "bezahlt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Bezahlt",
+              "translations": null
+            },
+            "storniert": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Storniert",
+              "translations": null
+            },
+            "ueberfaellig": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Überfällig",
+              "translations": null
+            }
           }
         },
         "abrechnungsmonat": {
+          "kind": "lookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/abrechnungsmonat",
           "identifier": "abrechnungsmonat",
           "label": "Abrechnungsmonat",
           "type": "lookup",
@@ -1843,6 +2782,7 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "januar": "Januar",
             "februar": "Februar",
@@ -1856,9 +2796,85 @@
             "oktober": "Oktober",
             "november": "November",
             "dezember": "Dezember"
+          },
+          "lookup_items": {
+            "januar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Januar",
+              "translations": null
+            },
+            "februar": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Februar",
+              "translations": null
+            },
+            "maerz": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "März",
+              "translations": null
+            },
+            "april": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "April",
+              "translations": null
+            },
+            "mai": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Mai",
+              "translations": null
+            },
+            "juni": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Juni",
+              "translations": null
+            },
+            "juli": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Juli",
+              "translations": null
+            },
+            "august": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "August",
+              "translations": null
+            },
+            "september": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "September",
+              "translations": null
+            },
+            "oktober": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Oktober",
+              "translations": null
+            },
+            "november": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "November",
+              "translations": null
+            },
+            "dezember": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Dezember",
+              "translations": null
+            }
           }
         },
         "abrechnungsjahr": {
+          "kind": "textcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/abrechnungsjahr",
           "identifier": "abrechnungsjahr",
           "label": "Abrechnungsjahr",
           "type": "string",
@@ -1871,9 +2887,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "nettobetrag": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/nettobetrag",
           "identifier": "nettobetrag",
           "label": "Nettobetrag (€)",
           "type": "number",
@@ -1887,9 +2906,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "mehrwertsteuer": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/mehrwertsteuer",
           "identifier": "mehrwertsteuer",
           "label": "Mehrwertsteuer (%)",
           "type": "number",
@@ -1903,9 +2925,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "gesamtbetrag": {
+          "kind": "numbercontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/gesamtbetrag",
           "identifier": "gesamtbetrag",
           "label": "Gesamtbetrag (€)",
           "type": "number",
@@ -1919,9 +2944,12 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "precision": null
         },
         "zahlungseingang": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/zahlungseingang",
           "identifier": "zahlungseingang",
           "label": "Zahlungseingang",
           "type": "date",
@@ -1934,9 +2962,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "leistungspositionen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/leistungspositionen",
           "identifier": "leistungspositionen",
           "label": "Leistungspositionen",
           "type": "string",
@@ -1949,9 +2980,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "notizen": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/notizen",
           "identifier": "notizen",
           "label": "Notizen",
           "type": "string",
@@ -1964,9 +2998,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "rechnungsdatei": {
+          "kind": "filecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/rechnungsdatei",
           "identifier": "rechnungsdatei",
           "label": "Rechnungsdokument (PDF)",
           "type": "file",
@@ -1979,15 +3016,18 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "kunde": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/kunde",
           "identifier": "kunde",
           "label": "Kunde",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Kunden' with the id `6aa081c7132fedb98dca2728` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c7132fedb98dca2728/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": false,
@@ -1995,15 +3035,19 @@
           "in_structured_search": null,
           "in_fulltext_search": true,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c7132fedb98dca2728"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c7132fedb98dca2728",
+          "on_delete": null
         },
         "projekt": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/projekt",
           "identifier": "projekt",
           "label": "Projekt",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Projekte' with the id `6aa081c907043fa96898c8ca` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c907043fa96898c8ca/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": true,
           "in_list": false,
           "in_mobile_list": false,
@@ -2011,15 +3055,19 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c907043fa96898c8ca"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c907043fa96898c8ca",
+          "on_delete": null
         },
         "berater": {
+          "kind": "multipleapplookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/berater",
           "identifier": "berater",
           "label": "Beteiligte Berater/innen",
           "type": "multipleapplookup",
           "subtype": "select",
           "fulltype": "multipleapplookup/select",
-          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
+          "description": "Arbitrary number of referenced LivingApp records from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89`.\n\nThe field value will be a list of valid record URLs in the form `https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/records/<record-id>`.\n\nWhen writing, either pass record URLs through exactly as this API returned them, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as a multi-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -2027,15 +3075,19 @@
           "in_structured_search": null,
           "in_fulltext_search": false,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89",
+          "on_delete": null
         },
         "freigabe_zustaendig": {
+          "kind": "applookupselectcontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/freigabe_zustaendig",
           "identifier": "freigabe_zustaendig",
           "label": "Zur Freigabe zugewiesen an",
           "type": "applookup",
           "subtype": "select",
           "fulltype": "applookup/select",
-          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
+          "description": "A reference to a LivingApp record from the target lookup app 'Berater/innen' with the id `6aa081c0c506683d75c76a89` (or `null`/`None`).\n\nThe field value will be a valid record URL in the form `https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89/records/<record-id>` (or `null`/`None`).\n\nWhen writing, either pass a record URL through exactly as this API returned it, or send the portable relative form `/apps/6aa081c0c506683d75c76a89/records/<record-id>`. Other equivalent record-URL forms are accepted as well.\n\nDisplayed as single-select field in HTML pages.",
           "required": false,
           "in_list": false,
           "in_mobile_list": false,
@@ -2043,9 +3095,13 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
-          "lookup_app": "https://my.living-apps.de/rest/apps/6aa081c0c506683d75c76a89"
+          "translations": null,
+          "lookup_app": "https://my.living-apps.de/rest/v1/apps/6aa081c0c506683d75c76a89",
+          "on_delete": null
         },
         "freigabestatus": {
+          "kind": "lookupradiocontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/freigabestatus",
           "identifier": "freigabestatus",
           "label": "Freigabestatus",
           "type": "lookup",
@@ -2059,14 +3115,43 @@
           "in_structured_search": null,
           "in_fulltext_search": null,
           "in_expert_search": true,
+          "translations": null,
           "lookup_data": {
             "nicht_zugewiesen": "Noch nicht zugewiesen",
             "ausstehend": "Freigabe ausstehend",
             "freigegeben": "Freigegeben",
             "abgelehnt": "Abgelehnt"
+          },
+          "lookup_items": {
+            "nicht_zugewiesen": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Noch nicht zugewiesen",
+              "translations": null
+            },
+            "ausstehend": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Freigabe ausstehend",
+              "translations": null
+            },
+            "freigegeben": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Freigegeben",
+              "translations": null
+            },
+            "abgelehnt": {
+              "kind": "lookupitem",
+              "url": null,
+              "label": "Abgelehnt",
+              "translations": null
+            }
           }
         },
         "freigabedatum": {
+          "kind": "datecontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/freigabedatum",
           "identifier": "freigabedatum",
           "label": "Freigabedatum",
           "type": "date",
@@ -2079,9 +3164,12 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         },
         "freigabekommentar": {
+          "kind": "textareacontrol",
+          "url": "https://my.living-apps.de/rest/v1/apps/6aa081ce66928f7ec2cf38c4/controls/freigabekommentar",
           "identifier": "freigabekommentar",
           "label": "Freigabekommentar",
           "type": "string",
@@ -2094,7 +3182,8 @@
           "in_text": false,
           "in_structured_search": null,
           "in_fulltext_search": null,
-          "in_expert_search": true
+          "in_expert_search": true,
+          "translations": null
         }
       }
     }

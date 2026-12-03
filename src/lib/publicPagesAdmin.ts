@@ -47,7 +47,11 @@ export interface PublicPageSummary {
   title: string;
   description: string;
   published: boolean;
+  /** The page was live and went back to draft because its rights changed (PV-11). */
+  republish?: { at: string; reason: string } | null;
   share_url: string;
+  /** EF-57: the page is reached only through a record's own link — the bare page link opens nothing. */
+  door_only?: boolean;
   fields: PublicPageField[];
   endpoints?: PublicPageEndpoint[];
   link_param?: PublicPageLinkParam | null;
@@ -58,6 +62,10 @@ export interface ShareLink {
   label: string;
   secondary: string;
   url: string;
+  /** EF-51: the link carries the record's own doors (false: the page-wide link, no doors yet). */
+  door?: boolean;
+  /** EF-57: false — this record has no working link yet (door-only page, no doors): „Links für alle anlegen“. */
+  usable?: boolean;
 }
 
 async function readError(res: Response): Promise<string> {
@@ -233,7 +241,7 @@ export interface FieldCatalog {
  *  have to know which entity feeds which page. */
 export async function getShareLinks(
   slug: string,
-): Promise<{ param: string | null; entity?: string; links: ShareLink[] }> {
+): Promise<{ param: string | null; entity?: string; links: ShareLink[]; door_per_record?: boolean; door_only?: boolean }> {
   const res = await fetch(
     `${BASE}/${encodeURIComponent(APPGROUP_ID)}/${encodeURIComponent(slug)}/links`,
     { credentials: 'include', headers: { Accept: 'application/json' } },

@@ -14,7 +14,7 @@
  *  ✓ useState<KundenDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Kunden, Projekte, LookupValue } from '@/types/app';
+import type { Kunden, Projekte, LookupValue, CreateKunden } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, extractRecordIds, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -25,12 +25,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ComputedContext } from '@/config/form-enhancements/types';
-import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef } from '@/config/form-enhancements/types';
+import { applyFieldOrder, flattenFieldOrder, applyDefaults, evalComputed, numberInputProps, clampNumberValue, classifyComputed, extractApplookupRefs, mergeApplookupRefs, resolveApplookupRef, dialogLabel, dropHidden } from '@/config/form-enhancements/types';
 import { formEnhancements, computedDeps, computedApplookupRefs } from '@/config/form-enhancements/Kunden';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayNameOf } from '@/lib/journey/rules';
 import { t, appLabel, fieldLabel, lookupLabel, localeTag, CURRENCY } from '@/i18n';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select, SelectContent, SelectItem,
+  SelectTrigger, SelectValue,
+} from '@/components/ui/select';
 import { Combobox, MultiCombobox } from '@/components/Combobox';
 import { ProjekteDialog } from '@/components/dialogs/ProjekteDialog';
 import { DatePicker } from '@/components/DatePicker';
@@ -122,6 +127,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
+  const PLAN_CREATE_PRESETS: Partial<CreateKunden> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['kundenname', 'kundentyp', 'email'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -178,7 +184,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
 
   useEffect(() => {
     if (open) {
-      setFields(applyDefaults(normalizedDefaults ?? {}, formEnhancements.defaults) as Partial<Kunden['fields']>);
+      setFields(applyDefaults({ ...(recordId ? {} : normalizeDefaults(PLAN_CREATE_PRESETS)), ...(normalizedDefaults ?? {}) }, formEnhancements.defaults) as Partial<Kunden['fields']>);
       setPreview(null);
       setScanSuccess(false);
       setAiText('');
@@ -278,7 +284,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         }
       }
       const photoContext = contextParts.length ? contextParts.join('\n') : undefined;
-      const schema = `{\n  "kundenname": string | null, // Name / Firmenname\n  "kundentyp": LookupValue | null, // Kundentyp (select one key: "einzelperson" | "firma" | "behoerde" | "sonstiges") mapping: einzelperson=Einzelperson, firma=Firma, behoerde=Behörde, sonstiges=Sonstiges\n  "email": string | null, // E-Mail\n  "telefon": string | null, // Telefon\n  "strasse": string | null, // Straße\n  "hausnummer": string | null, // Hausnummer\n  "plz": string | null, // Postleitzahl\n  "ort": string | null, // Ort\n  "re_strasse": string | null, // Rechnungsstraße\n  "re_hausnummer": string | null, // Rechnungs-Hausnummer\n  "re_plz": string | null, // Rechnungs-Postleitzahl\n  "re_ort": string | null, // Rechnungs-Ort\n  "anlagedatum": string | null, // YYYY-MM-DD\n  "ap_titel": string | null, // Titel Ansprechpartner\n  "ap_vorname": string | null, // Vorname Ansprechpartner\n  "ap_nachname": string | null, // Nachname Ansprechpartner\n  "ap_email": string | null, // E-Mail Ansprechpartner\n  "ap_telefon": string | null, // Telefon Ansprechpartner\n  "bevorzugte_kontaktart": LookupValue | null, // Bevorzugte Kontaktart (select one key: "email" | "telefon" | "post" | "persoenlich") mapping: email=E-Mail, telefon=Telefon, post=Post, persoenlich=Persönlich\n  "letzter_kontakt_datum": string | null, // YYYY-MM-DD\n  "letzter_kontakt_ansprechpartner": string | null, // Ansprechpartner beim letzten Kontakt\n  "notizen": string | null, // Notizen\n  "laufende_projekte": string[] | null, // Display names from Projekte, one per referenced record (see <available-records>)\n}`;
+      const schema = `{\n  "kundenname": string | null, // Name / Firmenname\n  "kundentyp": LookupValue | null, // Kundentyp (select one key: "einzelperson" | "firma" | "behoerde" | "kirche" | "diakonie" | "caritas" | "inklusionsbetrieb" | "sonstiges") mapping: einzelperson=Einzelperson, firma=Firma, behoerde=Behörde, kirche=Kirche, diakonie=Diakonie, caritas=Caritas, inklusionsbetrieb=Inklusionsbetrieb, sonstiges=Sonstiges\n  "email": string | null, // E-Mail\n  "telefon": string | null, // Telefon\n  "strasse": string | null, // Straße\n  "hausnummer": string | null, // Hausnummer\n  "plz": string | null, // Postleitzahl\n  "ort": string | null, // Ort\n  "re_strasse": string | null, // Rechnungsstraße\n  "re_hausnummer": string | null, // Rechnungs-Hausnummer\n  "re_plz": string | null, // Rechnungs-Postleitzahl\n  "re_ort": string | null, // Rechnungs-Ort\n  "anlagedatum": string | null, // YYYY-MM-DD\n  "ap_titel": string | null, // Titel Ansprechpartner\n  "ap_vorname": string | null, // Vorname Ansprechpartner\n  "ap_nachname": string | null, // Nachname Ansprechpartner\n  "ap_email": string | null, // E-Mail Ansprechpartner\n  "ap_telefon": string | null, // Telefon Ansprechpartner\n  "bevorzugte_kontaktart": LookupValue | null, // Bevorzugte Kontaktart (select one key: "email" | "telefon" | "post" | "persoenlich") mapping: email=E-Mail, telefon=Telefon, post=Post, persoenlich=Persönlich\n  "letzter_kontakt_datum": string | null, // YYYY-MM-DD\n  "letzter_kontakt_ansprechpartner": string | null, // Ansprechpartner beim letzten Kontakt\n  "notizen": string | null, // Notizen\n  "laufende_projekte": string[] | null, // Display names from Projekte, one per referenced record (see <available-records>)\n}`;
       const raw = await extractFromInput<Record<string, unknown>>(schema, {
         dataUri: uri,
         userText: aiText.trim() || undefined,
@@ -345,14 +351,18 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     }
   }, []);
 
-  const DIALOG_INTENT = defaultValues
-    ? t('edit_entity', { entity: appLabel('kunden') })
-    : t('new_entity', { entity: appLabel('kunden') });
+  // EDIT is a record, not a prefill: openCreate(defaults) used to read „bearbeiten“
+  // (acceptance 4, L-42) because the title keyed on defaultValues
+  const DIALOG_INTENT = recordId
+    ? (formEnhancements.title?.edit ?? t('edit_entity', { entity: appLabel('kunden') }))
+    : (formEnhancements.title?.create ?? t('new_entity', { entity: appLabel('kunden') }));
+  // the dialog's word for a field — the config may rename it (S-3)
+  const labelFor = (k: string) => dialogLabel(formEnhancements, k, fieldLabel('kunden', k));
 
   const fieldBlocks: Record<string, React.ReactNode> = {
     'kundenname': (
       <div key="kundenname" className="space-y-1.5">
-        <Label htmlFor="kundenname">{fieldLabel('kunden', 'kundenname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="kundenname">{labelFor('kundenname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="kundenname"
           placeholder=""
@@ -367,61 +377,24 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'kundentyp': (
       <div key="kundentyp" className="space-y-1.5">
-        <Label htmlFor="kundentyp">{fieldLabel('kunden', 'kundentyp')} <span className="text-destructive" aria-hidden="true">*</span></Label>
-        <div role="radiogroup" className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lookupKey(fields.kundentyp) === 'einzelperson'}
-            onClick={() => setFields(f => ({ ...f, kundentyp: (lookupKey(f.kundentyp) === 'einzelperson' ? undefined : 'einzelperson') as any }))}
-            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              lookupKey(fields.kundentyp) === 'einzelperson'
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-background text-foreground border-input hover:bg-accent'
-            }`}
-          >
-            {lookupLabel('kunden', 'kundentyp', 'einzelperson') ?? 'Einzelperson'}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lookupKey(fields.kundentyp) === 'firma'}
-            onClick={() => setFields(f => ({ ...f, kundentyp: (lookupKey(f.kundentyp) === 'firma' ? undefined : 'firma') as any }))}
-            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              lookupKey(fields.kundentyp) === 'firma'
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-background text-foreground border-input hover:bg-accent'
-            }`}
-          >
-            {lookupLabel('kunden', 'kundentyp', 'firma') ?? 'Firma'}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lookupKey(fields.kundentyp) === 'behoerde'}
-            onClick={() => setFields(f => ({ ...f, kundentyp: (lookupKey(f.kundentyp) === 'behoerde' ? undefined : 'behoerde') as any }))}
-            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              lookupKey(fields.kundentyp) === 'behoerde'
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-background text-foreground border-input hover:bg-accent'
-            }`}
-          >
-            {lookupLabel('kunden', 'kundentyp', 'behoerde') ?? 'Behörde'}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lookupKey(fields.kundentyp) === 'sonstiges'}
-            onClick={() => setFields(f => ({ ...f, kundentyp: (lookupKey(f.kundentyp) === 'sonstiges' ? undefined : 'sonstiges') as any }))}
-            className={`inline-flex items-center justify-center min-h-9 max-sm:min-h-11 max-sm:px-4 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
-              lookupKey(fields.kundentyp) === 'sonstiges'
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-background text-foreground border-input hover:bg-accent'
-            }`}
-          >
-            {lookupLabel('kunden', 'kundentyp', 'sonstiges') ?? 'Sonstiges'}
-          </button>
-        </div>
+        <Label htmlFor="kundentyp">{labelFor('kundentyp')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Select
+          value={lookupKey(fields.kundentyp) ?? ''}
+          onValueChange={v => setFields(f => ({ ...f, kundentyp: v === 'none' ? undefined : v as any }))}
+        >
+          <SelectTrigger id="kundentyp" className="max-sm:h-11"><SelectValue placeholder="" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">—</SelectItem>
+            <SelectItem value="einzelperson">{lookupLabel('kunden', 'kundentyp', 'einzelperson') ?? 'Einzelperson'}</SelectItem>
+            <SelectItem value="firma">{lookupLabel('kunden', 'kundentyp', 'firma') ?? 'Firma'}</SelectItem>
+            <SelectItem value="behoerde">{lookupLabel('kunden', 'kundentyp', 'behoerde') ?? 'Behörde'}</SelectItem>
+            <SelectItem value="kirche">{lookupLabel('kunden', 'kundentyp', 'kirche') ?? 'Kirche'}</SelectItem>
+            <SelectItem value="diakonie">{lookupLabel('kunden', 'kundentyp', 'diakonie') ?? 'Diakonie'}</SelectItem>
+            <SelectItem value="caritas">{lookupLabel('kunden', 'kundentyp', 'caritas') ?? 'Caritas'}</SelectItem>
+            <SelectItem value="inklusionsbetrieb">{lookupLabel('kunden', 'kundentyp', 'inklusionsbetrieb') ?? 'Inklusionsbetrieb'}</SelectItem>
+            <SelectItem value="sonstiges">{lookupLabel('kunden', 'kundentyp', 'sonstiges') ?? 'Sonstiges'}</SelectItem>
+          </SelectContent>
+        </Select>
         {showErrors && !fields.kundentyp && (
           <p className="text-xs text-destructive mt-1" role="alert">{requiredMessage('kunden', 'kundentyp')}</p>
         )}
@@ -429,7 +402,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'email': (
       <div key="email" className="space-y-1.5">
-        <Label htmlFor="email">{fieldLabel('kunden', 'email')} <span className="text-destructive" aria-hidden="true">*</span></Label>
+        <Label htmlFor="email">{labelFor('email')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="email"
           type="email"
@@ -446,7 +419,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'telefon': (
       <div key="telefon" className="space-y-1.5">
-        <Label htmlFor="telefon">{fieldLabel('kunden', 'telefon')}</Label>
+        <Label htmlFor="telefon">{labelFor('telefon')}</Label>
         <Input
           id="telefon"
           type="tel"
@@ -459,7 +432,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'strasse': (
       <div key="strasse" className="space-y-1.5">
-        <Label htmlFor="strasse">{fieldLabel('kunden', 'strasse')}</Label>
+        <Label htmlFor="strasse">{labelFor('strasse')}</Label>
         <Input
           id="strasse"
           placeholder=""
@@ -470,7 +443,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'hausnummer': (
       <div key="hausnummer" className="space-y-1.5">
-        <Label htmlFor="hausnummer">{fieldLabel('kunden', 'hausnummer')}</Label>
+        <Label htmlFor="hausnummer">{labelFor('hausnummer')}</Label>
         <Input
           id="hausnummer"
           placeholder=""
@@ -481,7 +454,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'plz': (
       <div key="plz" className="space-y-1.5">
-        <Label htmlFor="plz">{fieldLabel('kunden', 'plz')}</Label>
+        <Label htmlFor="plz">{labelFor('plz')}</Label>
         <Input
           id="plz"
           placeholder=""
@@ -492,7 +465,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'ort': (
       <div key="ort" className="space-y-1.5">
-        <Label htmlFor="ort">{fieldLabel('kunden', 'ort')}</Label>
+        <Label htmlFor="ort">{labelFor('ort')}</Label>
         <Input
           id="ort"
           placeholder=""
@@ -503,7 +476,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     're_strasse': (
       <div key="re_strasse" className="space-y-1.5">
-        <Label htmlFor="re_strasse">{fieldLabel('kunden', 're_strasse')}</Label>
+        <Label htmlFor="re_strasse">{labelFor('re_strasse')}</Label>
         <Input
           id="re_strasse"
           placeholder=""
@@ -514,7 +487,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     're_hausnummer': (
       <div key="re_hausnummer" className="space-y-1.5">
-        <Label htmlFor="re_hausnummer">{fieldLabel('kunden', 're_hausnummer')}</Label>
+        <Label htmlFor="re_hausnummer">{labelFor('re_hausnummer')}</Label>
         <Input
           id="re_hausnummer"
           placeholder=""
@@ -525,7 +498,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     're_plz': (
       <div key="re_plz" className="space-y-1.5">
-        <Label htmlFor="re_plz">{fieldLabel('kunden', 're_plz')}</Label>
+        <Label htmlFor="re_plz">{labelFor('re_plz')}</Label>
         <Input
           id="re_plz"
           placeholder=""
@@ -536,7 +509,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     're_ort': (
       <div key="re_ort" className="space-y-1.5">
-        <Label htmlFor="re_ort">{fieldLabel('kunden', 're_ort')}</Label>
+        <Label htmlFor="re_ort">{labelFor('re_ort')}</Label>
         <Input
           id="re_ort"
           placeholder=""
@@ -547,7 +520,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'anlagedatum': (
       <div key="anlagedatum" className="space-y-1.5">
-        <Label htmlFor="anlagedatum">{fieldLabel('kunden', 'anlagedatum')}</Label>
+        <Label htmlFor="anlagedatum">{labelFor('anlagedatum')}</Label>
         <DatePicker
           id="anlagedatum"
           placeholder=""
@@ -559,7 +532,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'ap_titel': (
       <div key="ap_titel" className="space-y-1.5">
-        <Label htmlFor="ap_titel">{fieldLabel('kunden', 'ap_titel')}</Label>
+        <Label htmlFor="ap_titel">{labelFor('ap_titel')}</Label>
         <Input
           id="ap_titel"
           placeholder=""
@@ -570,7 +543,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'ap_vorname': (
       <div key="ap_vorname" className="space-y-1.5">
-        <Label htmlFor="ap_vorname">{fieldLabel('kunden', 'ap_vorname')}</Label>
+        <Label htmlFor="ap_vorname">{labelFor('ap_vorname')}</Label>
         <Input
           id="ap_vorname"
           placeholder=""
@@ -581,7 +554,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'ap_nachname': (
       <div key="ap_nachname" className="space-y-1.5">
-        <Label htmlFor="ap_nachname">{fieldLabel('kunden', 'ap_nachname')}</Label>
+        <Label htmlFor="ap_nachname">{labelFor('ap_nachname')}</Label>
         <Input
           id="ap_nachname"
           placeholder=""
@@ -592,7 +565,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'ap_email': (
       <div key="ap_email" className="space-y-1.5">
-        <Label htmlFor="ap_email">{fieldLabel('kunden', 'ap_email')}</Label>
+        <Label htmlFor="ap_email">{labelFor('ap_email')}</Label>
         <Input
           id="ap_email"
           type="email"
@@ -605,7 +578,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'ap_telefon': (
       <div key="ap_telefon" className="space-y-1.5">
-        <Label htmlFor="ap_telefon">{fieldLabel('kunden', 'ap_telefon')}</Label>
+        <Label htmlFor="ap_telefon">{labelFor('ap_telefon')}</Label>
         <Input
           id="ap_telefon"
           type="tel"
@@ -618,7 +591,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'bevorzugte_kontaktart': (
       <div key="bevorzugte_kontaktart" className="space-y-1.5">
-        <Label htmlFor="bevorzugte_kontaktart">{fieldLabel('kunden', 'bevorzugte_kontaktart')}</Label>
+        <Label htmlFor="bevorzugte_kontaktart">{labelFor('bevorzugte_kontaktart')}</Label>
         <div role="radiogroup" className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -677,7 +650,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'letzter_kontakt_datum': (
       <div key="letzter_kontakt_datum" className="space-y-1.5">
-        <Label htmlFor="letzter_kontakt_datum">{fieldLabel('kunden', 'letzter_kontakt_datum')}</Label>
+        <Label htmlFor="letzter_kontakt_datum">{labelFor('letzter_kontakt_datum')}</Label>
         <DatePicker
           id="letzter_kontakt_datum"
           placeholder=""
@@ -689,7 +662,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'letzter_kontakt_ansprechpartner': (
       <div key="letzter_kontakt_ansprechpartner" className="space-y-1.5">
-        <Label htmlFor="letzter_kontakt_ansprechpartner">{fieldLabel('kunden', 'letzter_kontakt_ansprechpartner')}</Label>
+        <Label htmlFor="letzter_kontakt_ansprechpartner">{labelFor('letzter_kontakt_ansprechpartner')}</Label>
         <Input
           id="letzter_kontakt_ansprechpartner"
           placeholder=""
@@ -700,7 +673,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'notizen': (
       <div key="notizen" className="space-y-1.5">
-        <Label htmlFor="notizen">{fieldLabel('kunden', 'notizen')}</Label>
+        <Label htmlFor="notizen">{labelFor('notizen')}</Label>
         <Textarea
           id="notizen"
           placeholder=""
@@ -712,13 +685,13 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
     ),
     'laufende_projekte': (
       <div key="laufende_projekte" className="space-y-1.5">
-        <Label htmlFor="laufende_projekte">{fieldLabel('kunden', 'laufende_projekte')}</Label>
+        <Label htmlFor="laufende_projekte">{labelFor('laufende_projekte')}</Label>
         <MultiCombobox
           id="laufende_projekte"
           placeholder=""
-          items={projekteListAll.map(r => ({
+          items={(recordId ? projekteListAll.filter(r => extractRecordId(r.fields.kunde) === recordId) : projekteListAll).map(r => ({
             id: r.record_id,
-            label: String(r.fields.projektkennung ?? r.record_id),
+            label: displayNameOf('projekte', r.fields as Record<string, unknown>) || r.record_id,
           }))}
           values={extractRecordIds(fields.laufende_projekte)}
           onChange={ids => setFields(f => ({ ...f, laufende_projekte: ids.length ? ids.map(id => createRecordUrl(APP_IDS.PROJEKTE, id)) as any : undefined }))}
@@ -728,7 +701,15 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
       </div>
     ),
   };
-  const orderedFields = applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder);
+  // Fields this dialog never shows: the config's `hidden` and the fields the
+  // OVERVIEW changes with its own button (plan.dashboard.writes, how: button —
+  // a control, not a form value; S-3). A required field stays visible.
+  const DASHBOARD_BUTTON_FIELDS: string[] = [];
+  const ALWAYS_SHOWN: string[] = ['kundenname', 'kundentyp', 'email'];
+  // the values the plan's create flow sets itself (fixed:…): preset on create and
+  // not asked — the dialog is the record's door, the flow's rule still holds (S-12)
+  const HIDDEN = new Set<string>([...(formEnhancements.hidden ?? []), ...DASHBOARD_BUTTON_FIELDS, ...(recordId ? [] : Object.keys(PLAN_CREATE_PRESETS))].filter(k => !ALWAYS_SHOWN.includes(k)));
+  const orderedFields = dropHidden(applyFieldOrder(Object.keys(fieldBlocks), formEnhancements.fieldOrder), HIDDEN);
   const orderedFieldsKey = orderedFields.map((it) => typeof it === 'string' ? it : it.row.join('+')).join(',');
 
   // Render-Modell für Computed-Felder:
@@ -869,7 +850,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
                 ${scanning
                   ? 'border-primary/40 bg-primary/5'
                   : scanSuccess
-                    ? 'border-green-500/40 bg-green-50/50 dark:bg-green-950/20'
+                    ? 'border-green-500/40 bg-green-50/50'
                     : dragOver
                       ? 'border-primary bg-primary/10 scale-[1.01]'
                       : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50'
@@ -888,11 +869,11 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
                 </div>
               ) : scanSuccess ? (
                 <div className="flex flex-col items-center justify-center py-8 gap-3">
-                  <div className="h-14 w-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                    <IconCircleCheck className="h-7 w-7 text-green-600 dark:text-green-400" />
+                  <div className="h-14 w-14 rounded-full bg-green-100 flex items-center justify-center">
+                    <IconCircleCheck className="h-7 w-7 text-green-600" />
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-medium text-green-700 dark:text-green-400">{t('scan_success')}</p>
+                    <p className="text-sm font-medium text-green-700">{t('scan_success')}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{t('scan_success_sub')}</p>
                   </div>
                 </div>
@@ -1009,7 +990,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
                 if (SYSTEM_ASSIGNED.includes(k) && !recordId) {
                   return (
                     <div key={k} className="space-y-1.5 min-w-0">
-                      <Label>{fieldLabel('kunden', k)}</Label>
+                      <Label>{labelFor(k)}</Label>
                       <p className="text-sm text-muted-foreground">{t('assigned_by_system')}</p>
                     </div>
                   );

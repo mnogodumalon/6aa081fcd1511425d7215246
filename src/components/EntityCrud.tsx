@@ -83,6 +83,8 @@ import { t, appLabel } from '@/i18n';
 import { undoToast } from '@/lib/polish';
 import { usePermissions } from '@/lib/permissions';
 import { toast } from 'sonner';
+import { syncDoorsAfterWrite } from '@/lib/publicDoors';
+import { displayNameOf, displayPart } from '@/lib/journey/rules';
 import { formatDate } from '@/lib/formatters';
 
 // The overlay union — one branch per entity, `record` typed the way the data
@@ -103,7 +105,8 @@ export type EntityCrudData = ReturnType<typeof useDashboardData>;
 
 export interface EntityCrudOptions {
   /** Per-type overlay footer — the record's next workflow step. */
-  footer?: (top: OverlayItem) => ReactNode | { label: ReactNode; onClick: () => void } | undefined;
+  /** The action may return a sentence — the reason the step was NOT taken; the overlay shows it under the button. */
+  footer?: (top: OverlayItem) => ReactNode | { label: ReactNode; onClick: () => void | string | Promise<void | string> } | undefined;
   placement?: 'side' | 'center';
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }
@@ -194,9 +197,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setBeraterInnen(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateBeraterInnenEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('berater/innen', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createBeraterInnenEntry(fields);
+      const made = await LivingAppsService.createBeraterInnenEntry(fields);
       undoToast(`${appLabel('berater/innen')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('berater/innen', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -267,9 +274,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setAnsprechpartner(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateAnsprechpartnerEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('ansprechpartner', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createAnsprechpartnerEntry(fields);
+      const made = await LivingAppsService.createAnsprechpartnerEntry(fields);
       undoToast(`${appLabel('ansprechpartner')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('ansprechpartner', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -296,9 +307,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setKunden(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateKundenEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('kunden', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createKundenEntry(fields);
+      const made = await LivingAppsService.createKundenEntry(fields);
       undoToast(`${appLabel('kunden')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('kunden', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -325,9 +340,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setLeistungskatalog(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateLeistungskatalogEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('leistungskatalog', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createLeistungskatalogEntry(fields);
+      const made = await LivingAppsService.createLeistungskatalogEntry(fields);
       undoToast(`${appLabel('leistungskatalog')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('leistungskatalog', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -376,9 +395,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setProjekte(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateProjekteEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('projekte', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createProjekteEntry(fields);
+      const made = await LivingAppsService.createProjekteEntry(fields);
       undoToast(`${appLabel('projekte')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('projekte', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -449,9 +472,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setAngebote(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateAngeboteEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('angebote', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createAngeboteEntry(fields);
+      const made = await LivingAppsService.createAngeboteEntry(fields);
       undoToast(`${appLabel('angebote')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('angebote', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -478,9 +505,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setZeiterfassung(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateZeiterfassungEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('zeiterfassung', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createZeiterfassungEntry(fields);
+      const made = await LivingAppsService.createZeiterfassungEntry(fields);
       undoToast(`${appLabel('zeiterfassung')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('zeiterfassung', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -507,9 +538,13 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         data.setRechnungen(list => list.map(r => (r.record_id === prev.record_id ? prev : r)));
         try { await LivingAppsService.updateRechnungenEntry(prev.record_id, prev.fields); } catch { data.fetchAll(); }
       });
+      void syncDoorsAfterWrite('rechnungen', editing.record_id, fields as Record<string, unknown>);
     } else {
-      await LivingAppsService.createRechnungenEntry(fields);
+      const made = await LivingAppsService.createRechnungenEntry(fields);
       undoToast(`${appLabel('rechnungen')} — ${t('crud_created')}`);
+      // EF-51: a new parent record gets its pair of doors right away (the record's own link)
+      const madeId = (made as { id?: string; record_id?: string } | undefined)?.id ?? (made as { record_id?: string } | undefined)?.record_id;
+      if (madeId) void syncDoorsAfterWrite('rechnungen', madeId, fields as Record<string, unknown>).then(r => { if (!r.ok) toast.error(r.message ? `${t('door_failed')}: ${r.message}` : t('door_failed_later')); });
       data.fetchAll();
     }
   }
@@ -611,7 +646,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         title={t('pick_title', { title: appLabel('leistungskatalog') })}
         items={data.leistungskatalog
           .filter(r => !extractRecordIds(r.fields.berater_innen).includes(pickBeraterInnenLeistungskatalogBeraterInnen ?? ''))
-          .map(r => ({ id: r.record_id, label: String(r.fields.leistungsbezeichnung ?? appLabel('leistungskatalog')) }))}
+          .map(r => ({ id: r.record_id, label: String(displayNameOf('leistungskatalog', r.fields as Record<string, unknown>) || appLabel('leistungskatalog')) }))}
         onPick={linkBeraterInnenLeistungskatalogBeraterInnen}
       />
       <PickExistingDialog
@@ -620,7 +655,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         title={t('pick_title', { title: appLabel('rechnungen') })}
         items={data.rechnungen
           .filter(r => !extractRecordIds(r.fields.berater).includes(pickBeraterInnenRechnungenBerater ?? ''))
-          .map(r => ({ id: r.record_id, label: String(r.fields.rechnungsnummer ?? appLabel('rechnungen')), hint: r.fields.rechnungsdatum ? String(r.fields.rechnungsdatum) : undefined }))}
+          .map(r => ({ id: r.record_id, label: String(displayNameOf('rechnungen', r.fields as Record<string, unknown>) || appLabel('rechnungen')), hint: displayPart(r.fields.rechnungsdatum) ? String(displayPart(r.fields.rechnungsdatum)) : undefined }))}
         onPick={linkBeraterInnenRechnungenBerater}
       />
       <PickExistingDialog
@@ -629,7 +664,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         title={t('pick_title', { title: appLabel('berater/innen') })}
         items={data.beraterInnen
           .filter(r => !extractRecordIds(r.fields.leistungen).includes(pickLeistungskatalogBeraterInnenLeistungen ?? ''))
-          .map(r => ({ id: r.record_id, label: String(r.fields.nachname ?? appLabel('berater/innen')), hint: r.fields.einstiegsdatum ? String(r.fields.einstiegsdatum) : undefined }))}
+          .map(r => ({ id: r.record_id, label: String(displayNameOf('berater/innen', r.fields as Record<string, unknown>) || appLabel('berater/innen')), hint: displayPart(r.fields.einstiegsdatum) ? String(displayPart(r.fields.einstiegsdatum)) : undefined }))}
         onPick={linkLeistungskatalogBeraterInnenLeistungen}
       />
       <PickExistingDialog
@@ -638,7 +673,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         title={t('pick_title', { title: appLabel('berater/innen') })}
         items={data.beraterInnen
           .filter(r => !extractRecordIds(r.fields.projekte).includes(pickProjekteBeraterInnenProjekte ?? ''))
-          .map(r => ({ id: r.record_id, label: String(r.fields.nachname ?? appLabel('berater/innen')), hint: r.fields.einstiegsdatum ? String(r.fields.einstiegsdatum) : undefined }))}
+          .map(r => ({ id: r.record_id, label: String(displayNameOf('berater/innen', r.fields as Record<string, unknown>) || appLabel('berater/innen')), hint: displayPart(r.fields.einstiegsdatum) ? String(displayPart(r.fields.einstiegsdatum)) : undefined }))}
         onPick={linkProjekteBeraterInnenProjekte}
       />
       <PickExistingDialog
@@ -647,7 +682,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
         title={t('pick_title', { title: appLabel('kunden') })}
         items={data.kunden
           .filter(r => !extractRecordIds(r.fields.laufende_projekte).includes(pickProjekteKundenLaufendeProjekte ?? ''))
-          .map(r => ({ id: r.record_id, label: String(r.fields.kundenname ?? appLabel('kunden')), hint: r.fields.anlagedatum ? String(r.fields.anlagedatum) : undefined }))}
+          .map(r => ({ id: r.record_id, label: String(displayNameOf('kunden', r.fields as Record<string, unknown>) || appLabel('kunden')), hint: displayPart(r.fields.anlagedatum) ? String(displayPart(r.fields.anlagedatum)) : undefined }))}
         onPick={linkProjekteKundenLaufendeProjekte}
       />
       <RecordOverlayHost
@@ -659,7 +694,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'beraterInnen') {
             return (
               <>
-                <RecordHeader title={top.record.fields.nachname ?? appLabel('berater/innen')} subtitle={top.record.fields.einstiegsdatum ? formatDate(top.record.fields.einstiegsdatum) : undefined} />
+                <RecordHeader title={displayNameOf('berater/innen', top.record.fields as Record<string, unknown>) || appLabel('berater/innen')} subtitle={top.record.fields.einstiegsdatum ? formatDate(top.record.fields.einstiegsdatum) : undefined} />
                 <BeraterInnenDetails
                   record={top.record}
                   leistungskatalogList={data.leistungskatalog}
@@ -691,7 +726,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'ansprechpartner') {
             return (
               <>
-                <RecordHeader title={top.record.fields.vorname ?? appLabel('ansprechpartner')} subtitle={undefined} />
+                <RecordHeader title={displayNameOf('ansprechpartner', top.record.fields as Record<string, unknown>) || appLabel('ansprechpartner')} subtitle={undefined} />
                 <AnsprechpartnerDetails
                   record={top.record}
                   kundenList={data.kunden}
@@ -706,7 +741,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'kunden') {
             return (
               <>
-                <RecordHeader title={top.record.fields.kundenname ?? appLabel('kunden')} subtitle={top.record.fields.anlagedatum ? formatDate(top.record.fields.anlagedatum) : undefined} />
+                <RecordHeader title={displayNameOf('kunden', top.record.fields as Record<string, unknown>) || appLabel('kunden')} subtitle={top.record.fields.anlagedatum ? formatDate(top.record.fields.anlagedatum) : undefined} />
                 <KundenDetails
                   record={top.record}
                   projekteList={data.projekte}
@@ -729,7 +764,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'leistungskatalog') {
             return (
               <>
-                <RecordHeader title={top.record.fields.leistungsbezeichnung ?? appLabel('leistungskatalog')} subtitle={undefined} />
+                <RecordHeader title={displayNameOf('leistungskatalog', top.record.fields as Record<string, unknown>) || appLabel('leistungskatalog')} subtitle={undefined} />
                 <LeistungskatalogDetails
                   record={top.record}
                   beraterInnenList={data.beraterInnen}
@@ -747,7 +782,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'projekte') {
             return (
               <>
-                <RecordHeader title={top.record.fields.projektkennung ?? appLabel('projekte')} subtitle={top.record.fields.projektende ? formatDate(top.record.fields.projektende) : undefined} />
+                <RecordHeader title={displayNameOf('projekte', top.record.fields as Record<string, unknown>) || appLabel('projekte')} subtitle={top.record.fields.projektende ? formatDate(top.record.fields.projektende) : undefined} />
                 <ProjekteDetails
                   record={top.record}
                   ansprechpartnerList={data.ansprechpartner}
@@ -780,7 +815,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'angebote') {
             return (
               <>
-                <RecordHeader title={top.record.fields.angebotsnummer ?? appLabel('angebote')} subtitle={top.record.fields.angebotsdatum ? formatDate(top.record.fields.angebotsdatum) : undefined} />
+                <RecordHeader title={displayNameOf('angebote', top.record.fields as Record<string, unknown>) || appLabel('angebote')} subtitle={top.record.fields.angebotsdatum ? formatDate(top.record.fields.angebotsdatum) : undefined} />
                 <AngeboteDetails
                   record={top.record}
                   projekteList={data.projekte}
@@ -796,7 +831,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'zeiterfassung') {
             return (
               <>
-                <RecordHeader title={top.record.fields.jahr ?? appLabel('zeiterfassung')} subtitle={top.record.fields.datum ? formatDate(top.record.fields.datum) : undefined} />
+                <RecordHeader title={displayNameOf('zeiterfassung', top.record.fields as Record<string, unknown>) || appLabel('zeiterfassung')} subtitle={top.record.fields.datum ? formatDate(top.record.fields.datum) : undefined} />
                 <ZeiterfassungDetails
                   record={top.record}
                   beraterInnenList={data.beraterInnen}
@@ -812,7 +847,7 @@ export function useEntityCrud(data: EntityCrudData, options?: EntityCrudOptions)
           if (top.type === 'rechnungen') {
             return (
               <>
-                <RecordHeader title={top.record.fields.rechnungsnummer ?? appLabel('rechnungen')} subtitle={top.record.fields.rechnungsdatum ? formatDate(top.record.fields.rechnungsdatum) : undefined} />
+                <RecordHeader title={displayNameOf('rechnungen', top.record.fields as Record<string, unknown>) || appLabel('rechnungen')} subtitle={top.record.fields.rechnungsdatum ? formatDate(top.record.fields.rechnungsdatum) : undefined} />
                 <RechnungenDetails
                   record={top.record}
                   kundenList={data.kunden}

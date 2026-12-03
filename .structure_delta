@@ -2,21 +2,20 @@
   "version": 1,
   "changes": [
     {
-      "kind": "entity_added",
-      "entity": "ansprechpartner",
-      "name": "Ansprechpartner"
-    },
-    {
-      "kind": "type_changed",
-      "entity": "projekte",
-      "field": "ansprechpartner_kunde",
-      "old_fulltype": "string/text",
-      "new_fulltype": "applookup/select"
+      "kind": "options_changed",
+      "entity": "kunden",
+      "field": "kundentyp",
+      "added": [
+        "caritas",
+        "diakonie",
+        "inklusionsbetrieb",
+        "kirche"
+      ],
+      "removed": []
     }
   ],
   "counts": {
-    "entity_added": 1,
-    "type_changed": 1
+    "options_changed": 1
   },
   "harmless_only": false
 }

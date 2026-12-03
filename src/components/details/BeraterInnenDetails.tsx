@@ -7,6 +7,7 @@ import {
 import { t, appLabel, fieldLabel } from '@/i18n';
 import { SatelliteSection } from '@/components/SatelliteSection';
 import { usePermissions } from '@/lib/permissions';
+import { displayNameOf, displayPart } from '@/lib/journey/rules';
 
 export interface BeraterInnenDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -118,7 +119,7 @@ export function BeraterInnenDetails({
       <SatelliteSection
         title={`${appLabel('leistungskatalog')} · ${fieldLabel('leistungskatalog', 'berater_innen')}`}
         items={leistungskatalogBeraterInnenList.filter(r => Array.isArray(r.fields.berater_innen) && r.fields.berater_innen.some((u: unknown) => extractRecordId(u) === record.record_id))}
-        map={r => ({ name: r.fields.leistungsbezeichnung ?? appLabel('leistungskatalog'), meta: undefined })}
+        map={r => ({ name: displayNameOf('leistungskatalog', r.fields as Record<string, unknown>) || appLabel('leistungskatalog'), meta: undefined })}
         onOpen={onOpenLeistungskatalogBeraterInnen}
         onAdd={onAddLeistungskatalogBeraterInnen}
         onPick={onPickLeistungskatalogBeraterInnen}
@@ -128,7 +129,7 @@ export function BeraterInnenDetails({
       <SatelliteSection
         title={`${appLabel('projekte')} · ${fieldLabel('projekte', 'projektleitung')}`}
         items={projekteProjektleitungList.filter(r => extractRecordId(r.fields.projektleitung) === record.record_id)}
-        map={r => ({ name: r.fields.projektkennung ?? appLabel('projekte'), meta: r.fields.projektende })}
+        map={r => ({ name: displayNameOf('projekte', r.fields as Record<string, unknown>) || appLabel('projekte'), meta: displayPart(r.fields.projektende) })}
         onOpen={onOpenProjekteProjektleitung}
         onAdd={onAddProjekteProjektleitung}
         getKey={r => r.record_id}
@@ -137,7 +138,7 @@ export function BeraterInnenDetails({
       <SatelliteSection
         title={appLabel('angebote')}
         items={angeboteList.filter(r => extractRecordId(r.fields.freigabe_zustaendig) === record.record_id)}
-        map={r => ({ name: r.fields.angebotsnummer ?? appLabel('angebote'), meta: r.fields.angebotsdatum })}
+        map={r => ({ name: displayNameOf('angebote', r.fields as Record<string, unknown>) || appLabel('angebote'), meta: displayPart(r.fields.angebotsdatum) })}
         onOpen={onOpenAngebote}
         onAdd={onAddAngebote}
         getKey={r => r.record_id}
@@ -146,7 +147,7 @@ export function BeraterInnenDetails({
       <SatelliteSection
         title={appLabel('zeiterfassung')}
         items={zeiterfassungList.filter(r => extractRecordId(r.fields.berater) === record.record_id)}
-        map={r => ({ name: r.fields.jahr ?? appLabel('zeiterfassung'), meta: r.fields.datum })}
+        map={r => ({ name: displayNameOf('zeiterfassung', r.fields as Record<string, unknown>) || appLabel('zeiterfassung'), meta: displayPart(r.fields.datum) })}
         onOpen={onOpenZeiterfassung}
         onAdd={onAddZeiterfassung}
         getKey={r => r.record_id}
@@ -155,7 +156,7 @@ export function BeraterInnenDetails({
       <SatelliteSection
         title={`${appLabel('rechnungen')} · ${fieldLabel('rechnungen', 'berater')}`}
         items={rechnungenBeraterList.filter(r => Array.isArray(r.fields.berater) && r.fields.berater.some((u: unknown) => extractRecordId(u) === record.record_id))}
-        map={r => ({ name: r.fields.rechnungsnummer ?? appLabel('rechnungen'), meta: r.fields.rechnungsdatum })}
+        map={r => ({ name: displayNameOf('rechnungen', r.fields as Record<string, unknown>) || appLabel('rechnungen'), meta: displayPart(r.fields.rechnungsdatum) })}
         onOpen={onOpenRechnungenBerater}
         onAdd={onAddRechnungenBerater}
         onPick={onPickRechnungenBerater}
@@ -165,7 +166,7 @@ export function BeraterInnenDetails({
       <SatelliteSection
         title={`${appLabel('rechnungen')} · ${fieldLabel('rechnungen', 'freigabe_zustaendig')}`}
         items={rechnungenFreigabeZustaendigList.filter(r => extractRecordId(r.fields.freigabe_zustaendig) === record.record_id)}
-        map={r => ({ name: r.fields.rechnungsnummer ?? appLabel('rechnungen'), meta: r.fields.rechnungsdatum })}
+        map={r => ({ name: displayNameOf('rechnungen', r.fields as Record<string, unknown>) || appLabel('rechnungen'), meta: displayPart(r.fields.rechnungsdatum) })}
         onOpen={onOpenRechnungenFreigabeZustaendig}
         onAdd={onAddRechnungenFreigabeZustaendig}
         getKey={r => r.record_id}

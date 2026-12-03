@@ -183,16 +183,16 @@
             "required": true,
             "options": [
               {
+                "key": "aktiv",
+                "label": "Aktiv"
+              },
+              {
                 "key": "urlaub",
                 "label": "Urlaub"
               },
               {
                 "key": "elternzeit",
                 "label": "Elternzeit"
-              },
-              {
-                "key": "aktiv",
-                "label": "Aktiv"
               },
               {
                 "key": "unternehmen_verlassen",
@@ -377,6 +377,21 @@
           "type": "string/text"
         },
         {
+          "key": "kundentyp",
+          "label": "Kundentyp",
+          "type": "lookup/radio",
+          "options": [
+            "Einzelperson",
+            "Firma",
+            "Behörde",
+            "Kirche",
+            "Diakonie",
+            "Caritas",
+            "Inklusionsbetrieb",
+            "Sonstiges"
+          ]
+        },
+        {
           "key": "email",
           "label": "E-Mail",
           "type": "string/email"
@@ -494,6 +509,22 @@
               {
                 "key": "behoerde",
                 "label": "Behörde"
+              },
+              {
+                "key": "kirche",
+                "label": "Kirche"
+              },
+              {
+                "key": "diakonie",
+                "label": "Diakonie"
+              },
+              {
+                "key": "caritas",
+                "label": "Caritas"
+              },
+              {
+                "key": "inklusionsbetrieb",
+                "label": "Inklusionsbetrieb"
               },
               {
                 "key": "sonstiges",

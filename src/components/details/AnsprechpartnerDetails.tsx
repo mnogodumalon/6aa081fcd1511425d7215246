@@ -7,6 +7,7 @@ import {
 import { t, appLabel, fieldLabel } from '@/i18n';
 import { SatelliteSection } from '@/components/SatelliteSection';
 import { usePermissions } from '@/lib/permissions';
+import { displayNameOf, displayPart } from '@/lib/journey/rules';
 
 export interface AnsprechpartnerDetailsProps {
   /** Der Record — enriched oder roh; alle Felder werden hier gerendert. */
@@ -49,7 +50,7 @@ export function AnsprechpartnerDetails({
       <RecordSection title={t('relations')} cols={1}>
         <RecordRelation
           label={fieldLabel('ansprechpartner', 'kunde')}
-          name={kundeTarget?.fields.kundenname ?? '—'}
+          name={kundeTarget ? (displayNameOf('kunden', kundeTarget.fields as Record<string, unknown>) || '—') : '—'}
           meta={[kundeTarget?.fields.email, kundeTarget?.fields.telefon].filter(Boolean).join(' · ') || undefined}
           onClick={kundeTarget && onOpenKunden ? () => onOpenKunden!(kundeTarget!) : undefined}
         />
@@ -58,7 +59,7 @@ export function AnsprechpartnerDetails({
       <SatelliteSection
         title={appLabel('projekte')}
         items={projekteList.filter(r => extractRecordId(r.fields.ansprechpartner_kunde) === record.record_id)}
-        map={r => ({ name: r.fields.projektkennung ?? appLabel('projekte'), meta: r.fields.projektende })}
+        map={r => ({ name: displayNameOf('projekte', r.fields as Record<string, unknown>) || appLabel('projekte'), meta: displayPart(r.fields.projektende) })}
         onOpen={onOpenProjekte}
         onAdd={onAddProjekte}
         getKey={r => r.record_id}

@@ -8,9 +8,10 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DatePicker } from '@/components/DatePicker';
-import { AddressAutocomplete } from '@/components/AddressAutocomplete';
 import { AvailabilityRangePicker, rangeIsFree } from '@/components/blocks/AvailabilityRangePicker';
 import { ChoiceGroup } from '@/components/blocks/ChoiceGroup';
+import { FileField } from '@/components/blocks/FileField';
+import { GeoField } from '@/components/blocks/GeoField';
 import { FieldErrorSummary } from '@/components/blocks/FieldErrorSummary';
 import { SuccessStep } from '@/components/blocks/SuccessStep';
 // Feldlabels/Options folgen der Besucher-Browsersprache über das Bundle;
@@ -41,6 +42,7 @@ import {
 } from '@/lib/journey';
 import { createPublicPort } from '@/lib/journey/publicPort';
 import { requiredMessage } from '@/lib/journey/messages';
+import { displayPart } from '@/lib/journey/rules';
 
 // Public form page — the anonymous side of "Öffentliche Formulare".
 //
@@ -107,6 +109,10 @@ function FieldInput({ field, appId, form, smallLookup, refOptions, refLoading, o
   const options = field.options ?? [];
   const key = field.key;
 
+  // a document the visitor sends: it travels in the create (lib/journey/upload)
+  if (ft === 'file' || ft.startsWith('file/')) {
+    return <FileField {...form.file(key)} />;
+  }
   if (ft.includes('applookup')) {
     if (refLoading) {
       return <IconLoader2 size={18} stroke={1.5} className="animate-spin text-muted-foreground" />;
@@ -216,25 +222,7 @@ function FieldInput({ field, appId, form, smallLookup, refOptions, refLoading, o
     );
   }
 
-  if (ft === 'geo') {
-    const geo = form.values[key] as { lat: number; long: number; info?: string } | undefined;
-    return (
-      <div className="space-y-2">
-        <AddressAutocomplete
-          placeholder={t('pf_address_placeholder')}
-          onSelect={r => form.set(key, { lat: r.lat, long: r.long, info: r.label })}
-        />
-        {geo ? (
-          <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-            <span className="truncate">{geo.info ?? `${geo.lat}, ${geo.long}`}</span>
-            <button type="button" className="underline shrink-0" onClick={() => form.set(key, undefined)}>
-              {t('pf_remove_text')}
-            </button>
-          </div>
-        ) : null}
-      </div>
-    );
-  }
+  if (ft === 'geo') return <GeoField {...form.geo(key)} />;
 
   // string/text · email · tel · url → the binding sets type/inputMode/autoComplete.
   return <Input {...form.field(key)} placeholder="" />;
@@ -328,7 +316,7 @@ export default function PublicFormPage() {
             const records = await listPublicRecords(cfg, pg, { appId: f.target_app_id!, limit: 500 });
             loaded[f.key] = Object.entries(records).map(([id, rec]) => ({
               id: rec.id ?? id,
-              label: String((f.display_field && rec.fields[f.display_field]) ?? id),
+              label: (f.display_field ? displayPart(rec.fields[f.display_field]) : '') || id,
             }));
             // The summary and the success facts show names, not ids.
             for (const opt of loaded[f.key]) form.remember(opt.id, opt.label);
